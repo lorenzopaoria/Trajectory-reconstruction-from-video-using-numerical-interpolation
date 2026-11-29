@@ -1,4 +1,4 @@
-# Ricostruzione di traiettorie da video mediante interpolazione numerica
+# Ricostruzione di traiettorie da video mediante interpolazione
 
 **Lorenzo Maria Alberto Paoria — Matricola 1000016111**
 Analisi Numerica — Prof. Sebastiano Boscarino.
@@ -30,6 +30,10 @@ YOLO11n/ByteTrack. ADE descrive l'errore medio, RMS dà più peso agli scarti gr
 
 Vandermonde, Lagrange e Newton rappresentano lo stesso polinomio. Lo studio
 con 4/6/8 nodi mostra che aumentare il grado non migliora sempre il risultato.
+Lagrange è calcolato con `BarycentricInterpolator` di SciPy, preferito alla
+funzione `lagrange` per la maggiore stabilità della valutazione baricentrica.
+Newton usa `KroghInterpolator`, Floater–Hormann la classe SciPy ufficiale;
+anche le spline usano le funzioni di libreria con i vincoli dichiarati.
 Runge/Chebyshev e il test periodico spiegano il ruolo dei nodi e della base scelta.
 
 ![Confronto degli interpolatori](docs/assets/course_comparison.png)

@@ -8,10 +8,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from numpy.polynomial.chebyshev import chebpts1
+from scipy.interpolate import BarycentricInterpolator
 
 from .benchmark import aggregate, evaluate, load_series
 from .common import read_csv, read_json, sha256_file, write_csv, write_json
-from .interpolation import Interpolator, NewtonPolynomial
+from .interpolation import Interpolator
 from .methods import METHODS, plot_color
 
 
@@ -23,17 +25,18 @@ def chebyshev_experiment(output):
     for degree in (4, 8, 12, 16, 24, 32):
         for distribution in ("equispaced", "chebyshev_roots"):
             nodes = (np.linspace(-1, 1, degree + 1) if distribution == "equispaced" else
-                     np.sort(np.cos((2 * np.arange(degree + 1) + 1) * np.pi / (2 * (degree + 1)))))
+                      chebpts1(degree + 1))
             # A mathematical polynomial is evaluated on the whole [-1,1] domain.
             # This synthetic approximation test deliberately includes the small
             # edge strips outside the Chebyshev roots, unlike the video gap adapter.
-            prediction = NewtonPolynomial(nodes, function(nodes))(grid)
+            # Stable polynomial evaluation also at the 33-node high-degree case.
+            prediction = BarycentricInterpolator(nodes, function(nodes), rng=0)(grid)
             errors = np.abs(prediction - reference)
             rows.append({
                 "degree": degree, "n_nodes": len(nodes), "distribution": distribution,
                 "max_error": float(errors.max()), "rms_error": float(np.sqrt(np.mean(errors ** 2))),
                 "monomial_condition": float(np.linalg.cond(np.vander(nodes, increasing=True))),
-                "evaluation_interval": "[-1,1]", "formulation": "Newton, float64",
+                "evaluation_interval": "[-1,1]", "formulation": "SciPy barycentric polynomial, float64; rng=0",
             })
             if degree == 16:
                 curves[distribution] = prediction

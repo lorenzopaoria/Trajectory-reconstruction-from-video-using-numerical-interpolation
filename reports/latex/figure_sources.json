@@ -2,7 +2,7 @@
   {
     "file": "figures/course_comparison.png",
     "source": "reports/generated/course/course_comparison.png",
-    "sha256": "a5c169bb349a98480075c5666330ae3b0511117d1799d0f092f9fcbde996ab07"
+    "sha256": "b22e5568c4b7d3d095f135d7466486ae69ff07e2a131afbad0890c8fbc1f8a03"
   },
   {
     "file": "figures/chebyshev_runge.png",
@@ -12,7 +12,7 @@
   {
     "file": "figures/clip_rene.jpg",
     "source": "reports/generated/course/clips/urban_rene_car1142_f00611.jpg",
-    "sha256": "ec8b519b15977319bc2f840166332fe59704137e459db6b6d7738a27ebdf301b"
+    "sha256": "45b1e2a782fd112aedf66917d6e57f14d59873e75a36a41be6b59c149d19be6e"
   },
   {
     "file": "figures/calibration_coverage.png",

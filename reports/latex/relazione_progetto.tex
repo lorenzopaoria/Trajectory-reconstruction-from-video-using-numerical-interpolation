@@ -10,7 +10,7 @@
 \usepackage{xurl,hyperref,bookmark}
 \definecolor{blu}{RGB}{25,65,105}
 \hypersetup{colorlinks=true,linkcolor=blu,citecolor=blu,urlcolor=blu,
-  pdftitle={Ricostruzione di traiettorie mediante interpolazione numerica},
+  pdftitle={Ricostruzione di traiettorie da video mediante interpolazione},
   pdfauthor={Lorenzo Maria Alberto Paoria}}
 \sisetup{output-decimal-marker={,},group-separator={\,},group-minimum-digits=4}
 \graphicspath{{figures/}}
@@ -33,7 +33,7 @@
 \newsavebox{\resulttable}
 \input{generated/numbers.tex}
 \numberwithin{equation}{section}
-\title{\color{blu}\bfseries Ricostruzione di traiettorie da video\\mediante interpolazione numerica}
+\title{\color{blu}\bfseries Ricostruzione di traiettorie da video\\mediante interpolazione}
 \author{Lorenzo Maria Alberto Paoria\\[3pt]\normalsize Matricola: 1000016111}
 \date{\small Progetto di Analisi Numerica\\Prof. Sebastiano Boscarino}
 
@@ -99,8 +99,12 @@ Nei frammenti, \texttt{x} e \texttt{xq} sono i tempi normalizzati:
 \begin{lstlisting}
 import numpy as np
 from numpy.polynomial import Polynomial
-from scipy.interpolate import CubicSpline, PPoly, make_interp_spline
-from src.interpolation import Interpolator, NewtonPolynomial
+from numpy.polynomial.chebyshev import chebpts1
+from scipy.interpolate import (
+    BarycentricInterpolator, KroghInterpolator,
+    FloaterHormannInterpolator, CubicSpline, make_interp_spline,
+)
+from src.interpolation import Interpolator
 
 span = t[-1] - t[0]
 x = 2 * (t - t[0]) / span - 1
@@ -132,6 +136,20 @@ e zero negli altri:
  L_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}.
 \]
 In questo modo le condizioni di interpolazione sono soddisfatte direttamente.
+
+\textbf{Scelta del codice: Lagrange in forma baricentrica.}\par
+Per il calcolo si usa la classe SciPy \path{BarycentricInterpolator}.
+Non si usa la funzione \path{scipy.interpolate.lagrange}, per la quale
+la documentazione segnala possibili problemi di stabilità numerica.
+La forma baricentrica valuta lo \textbf{stesso polinomio di Lagrange}
+senza espanderlo nei coefficienti monomiali:
+\[
+ p(x)=\frac{\sum_i w_i y_i/(x-x_i)}{\sum_i w_i/(x-x_i)},\qquad
+ w_i=\frac1{\prod_{j\ne i}(x_i-x_j)}.
+\]
+Nei nodi si restituisce il valore osservato. Cambia il modo di calcolare
+il polinomio, non i dati interpolati o il grado. \texttt{rng=0} rende
+riproducibile la costruzione dei pesi nella libreria.
 \methodcode{3}{lagrange}
 
 \textbf{Newton.} Si usano le differenze divise:
@@ -145,6 +163,9 @@ In questo modo le condizioni di interpolazione sono soddisfatte direttamente.
 La forma annidata di Horner rende la valutazione efficiente. Nel confronto
 principale ci sono otto nodi: il grado massimo è quindi sette, qualunque
 sia il numero di posizioni da ricostruire nel gap.
+L'implementazione usa \texttt{KroghInterpolator} di SciPy: quando i nodi
+sono distinti, come in questo progetto, realizza l'interpolazione di Newton
+mediante differenze divise.
 \methodcode{3}{newton}
 
 \subsection*{Perché le tre curve sono praticamente uguali}
@@ -208,7 +229,10 @@ variabile normalizzata utilizzata dalla spline.
 \textbf{S2} usa quadratiche a tratti con derivata prima continua. Per
 chiudere il problema si pone a zero la derivata seconda del primo tratto.
 È un'estensione della definizione generale di spline delle dispense.
-\methodcode{4}{s2}
+Si usa \texttt{make\_interp\_spline} con grado due e con il vincolo
+esplicito $s''(a)=0$: il solo parametro \texttt{k=2} sceglierebbe
+condizioni predefinite diverse.
+\methodcode{3}{s2}
 
 \textbf{Floater--Hormann} è un interpolante razionale baricentrico~\cite{fh}:
 \[
@@ -216,8 +240,11 @@ chiudere il problema si pone a zero la derivata seconda del primo tratto.
 \]
 I pesi sono costruiti con parametro locale $d=3$. La famiglia razionale
 è introdotta nel corso; questo algoritmo specifico è un approfondimento.
+Si usa la classe ufficiale \texttt{FloaterHormannInterpolator} di SciPy.
 La razionale non coincide in generale con il polinomio dei tre metodi
 precedenti: può avere una forma simile, ma rimane una funzione diversa.
+La scrittura baricentrica è simile a quella di Lagrange, ma i pesi
+di Floater--Hormann sono diversi.
 \methodcode{3}{rational_fh}
 
 \subsection{Metodi per dati periodici}
@@ -236,6 +263,9 @@ sui passaggi delle automobili. Il codice trigonometrico usa direttamente
 \texttt{t} e \texttt{tq}, con periodo \texttt{T} e origine \texttt{t0},
 anziché i tempi normalizzati. L'estremo finale duplicato viene escluso;
 nel caso pari si usa il solo coseno dell'ultima armonica.
+Si mantiene la costruzione della matrice seno/coseno, risolta con
+\texttt{numpy.linalg.solve}: una FFT su una griglia completa non
+sostituisce questo calcolo sui tempi osservati con campioni mancanti.
 \methodcode{3}{trigonometric}
 
 \section{Come si svolge il confronto}

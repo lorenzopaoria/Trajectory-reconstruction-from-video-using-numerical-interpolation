@@ -1,103 +1,11 @@
-"""Course interpolants with physical-time derivatives and no extrapolation."""
+"""NumPy/SciPy interpolants with shared input checks and no extrapolation."""
 
-import math
 import numpy as np
 from numpy.polynomial import Polynomial
-from scipy.interpolate import CubicSpline, PPoly, make_interp_spline
-
-
-class LagrangePolynomial:
-    """Direct Lagrange basis; no conversion to monomials for value evaluation."""
-
-    def __init__(self, nodes, values):
-        self.nodes, self.values = nodes, values
-        self.denominators = np.array([np.prod(node - np.delete(nodes, i)) for i, node in enumerate(nodes)])
-
-    def __call__(self, query, nu=0):
-        result = np.zeros_like(query, dtype=float)
-        for i, value in enumerate(self.values):
-            other = np.delete(self.nodes, i)
-            if nu:
-                basis = Polynomial.fromroots(other) / self.denominators[i]
-                result += value * basis.deriv(nu)(query)
-            else:
-                result += value * np.prod(query[..., None] - other, axis=-1) / self.denominators[i]
-        return result
-
-
-class NewtonPolynomial:
-    """In-place divided differences and generalized Horner, including derivatives."""
-
-    def __init__(self, nodes, values):
-        self.nodes = nodes
-        self.coefficients = values.copy()
-        for order in range(1, len(nodes)):
-            self.coefficients[order:] = (
-                (self.coefficients[order:] - self.coefficients[order - 1:-1])
-                / (nodes[order:] - nodes[:-order])
-            )
-
-    def __call__(self, query, nu=0):
-        derivatives = np.zeros((nu + 1,) + query.shape)
-        derivatives[0] = self.coefficients[-1]
-        for i in range(len(self.nodes) - 2, -1, -1):
-            for order in range(nu, 0, -1):
-                derivatives[order] = ((query - self.nodes[i]) * derivatives[order]
-                                      + order * derivatives[order - 1])
-            derivatives[0] = self.coefficients[i] + (query - self.nodes[i]) * derivatives[0]
-        return derivatives[nu]
-
-
-class FloaterHormann:
-    """Pole-free on the real axis in exact arithmetic; rational degree parameter d.
-
-    The rational family is introduced in the slides. This specific stable
-    barycentric construction is an explicitly labeled external extension.
-    """
-
-    def __init__(self, nodes, values, degree=3):
-        self.nodes, self.values = nodes, values
-        d = min(degree, len(nodes) - 1)
-        if d < 0 or int(d) != d:
-            raise ValueError("Rational degree must be a nonnegative integer")
-        d = int(d)
-        self.weights = np.zeros(len(nodes))
-        for i, node in enumerate(nodes):
-            for start in range(max(0, i - d), min(i, len(nodes) - d - 1) + 1):
-                indices = [k for k in range(start, start + d + 1) if k != i]
-                self.weights[i] += 1 / np.prod(np.abs(node - nodes[indices]))
-            self.weights[i] *= (-1.0) ** (i - d)
-        self.weights /= np.max(np.abs(self.weights))
-
-    def __call__(self, query, nu=0):
-        output = np.empty(query.size)
-        for j, point in enumerate(query.ravel()):
-            difference = point - self.nodes
-            exact = np.flatnonzero(difference == 0)
-            numerator, denominator = np.empty(nu + 1), np.empty(nu + 1)
-            if len(exact):
-                i = exact[0]
-                numerator[0] = self.weights[i] * self.values[i]
-                denominator[0] = self.weights[i]
-                keep = np.arange(len(self.nodes)) != i
-                for order in range(1, nu + 1):
-                    weights = self.weights[keep] * (-1.0) ** (order - 1) / difference[keep] ** order
-                    numerator[order] = weights @ self.values[keep]
-                    denominator[order] = weights.sum()
-            else:
-                for order in range(nu + 1):
-                    weights = self.weights * (-1.0) ** order / difference ** (order + 1)
-                    numerator[order] = weights @ self.values
-                    denominator[order] = weights.sum()
-            if denominator[0] == 0 or not np.isfinite(denominator).all():
-                raise FloatingPointError("Numerically singular rational denominator")
-            # Divide Taylor series; at nodes the common singular factor is removed above.
-            coefficients = np.empty(nu + 1)
-            for order in range(nu + 1):
-                correction = sum(denominator[k] * coefficients[order - k] for k in range(1, order + 1))
-                coefficients[order] = (numerator[order] - correction) / denominator[0]
-            output[j] = math.factorial(nu) * coefficients[nu]
-        return output.reshape(query.shape)
+from scipy.interpolate import (
+    BarycentricInterpolator, CubicSpline, FloaterHormannInterpolator,
+    KroghInterpolator, make_interp_spline,
+)
 
 
 class TrigonometricPolynomial:
@@ -175,25 +83,23 @@ class Interpolator:
         elif self.method == "vandermonde":
             self.model = Polynomial(np.linalg.solve(np.vander(tau, len(t), increasing=True), y))
         elif self.method == "lagrange":
-            self.model = LagrangePolynomial(tau, y)
+            # Same Lagrange polynomial; barycentric evaluation avoids expansion
+            # into monomial coefficients. Fix the weight-construction RNG.
+            self.model = BarycentricInterpolator(tau, y, rng=0)
         elif self.method == "newton":
-            self.model = NewtonPolynomial(tau, y)
+            # With distinct nodes, Krogh is Newton divided-difference interpolation.
+            self.model = KroghInterpolator(tau, y)
         elif self.method == "rational_fh":
-            self.model = FloaterHormann(tau, y, self.rational_degree)
+            d = self.rational_degree
+            if not np.isfinite(d) or d < 0 or int(d) != d:
+                raise ValueError("Rational degree must be a nonnegative integer")
+            self.model = FloaterHormannInterpolator(tau, y, d=min(int(d), len(t) - 1))
         elif self.method == "trigonometric":
             self.model = TrigonometricPolynomial(t, y, self.period, self.origin)
         elif self.method == "s2":
-            # Exactly one piece per observed interval, C1, with c_0=0.
-            h = np.diff(tau)
-            slopes = np.diff(y) / h
-            b = np.empty_like(h)
-            c = np.empty_like(h)
-            b[0] = slopes[0]
-            for i in range(len(h)):
-                c[i] = (slopes[i] - b[i]) / h[i]
-                if i + 1 < len(h):
-                    b[i + 1] = b[i] + 2 * c[i] * h[i]
-            self.model = PPoly(np.vstack((c, b, y[:-1])), tau, extrapolate=False)
+            # Preserve the original first-piece second derivative equal to zero.
+            # k=2 alone would select a different default knot/boundary policy.
+            self.model = make_interp_spline(tau, y, k=2, bc_type=([(2, 0.0)], None))
         else:
             raise ValueError(f"Unknown interpolation method: {self.method}")
         return self
@@ -210,6 +116,12 @@ class Interpolator:
         else:
             if self.method == "vandermonde":
                 result = np.asarray(self.model.deriv(int(order))(tau))
+            elif self.method in ("lagrange", "newton"):
+                result = np.asarray(self.model.derivative(tau, der=int(order)) if order else self.model(tau))
+            elif self.method == "rational_fh":
+                if order:
+                    raise NotImplementedError("SciPy FloaterHormannInterpolator exposes position evaluation only")
+                result = np.asarray(self.model(tau))
             else:
                 result = np.asarray(self.model(tau, nu=int(order)))
             result = result * self.scale ** order

@@ -29,7 +29,7 @@
   "clip_encoders": [
     "libx264"
   ],
-  "declared_tests": 54,
+  "declared_tests": 58,
   "gap_sizes": [
     3,
     6,
@@ -41,7 +41,7 @@
     240
   ],
   "pixel_mask_sha256": "ef57a8173e94161f5fe123b886181b726841c820ca02c23fa1bbffbf3b4e1d0e",
-  "pixel_run_python": "3.14.8",
+  "pixel_run_python": "3.14.10",
   "pixel_run_versions": {
     "numpy": "2.4.6",
     "scipy": "1.17.1"

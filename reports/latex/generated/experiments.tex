@@ -26,7 +26,7 @@ Il polinomio peggiora aumentando i nodi: interpolare più osservazioni rumorose 
 
 Si interpola $f(x)=1/(1+25x^2)$ su $[-1,1]$, usando prima nodi equispaziati e poi le radici di Chebyshev $x_j=\cos((2j+1)\pi/(2(n+1)))$, con $j=0,\ldots,n$.
 
-Il codice seguente genera i nodi e valuta il polinomio di Newton, usando la classe \texttt{NewtonPolynomial} del progetto. \texttt{grid} è la griglia su $[-1,1]$ e \texttt{n} il grado.
+Il codice genera i nodi con \texttt{chebpts1} di NumPy e valuta il polinomio in forma baricentrica con SciPy. \texttt{grid} è la griglia su $[-1,1]$ e \texttt{n} il grado.
 
 \methodcode{4}{chebyshev}
 

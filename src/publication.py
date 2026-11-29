@@ -134,8 +134,8 @@ def complementary_experiments(root):
         r"\subsection{Funzione di Runge e nodi di Chebyshev}",
         r"Si interpola $f(x)=1/(1+25x^2)$ su $[-1,1]$, usando prima nodi equispaziati e poi "
         r"le radici di Chebyshev $x_j=\cos((2j+1)\pi/(2(n+1)))$, con $j=0,\ldots,n$.",
-        r"Il codice seguente genera i nodi e valuta il polinomio di Newton, usando la classe "
-        r"\texttt{NewtonPolynomial} del progetto. \texttt{grid} è la griglia su $[-1,1]$ e \texttt{n} il grado.",
+        r"Il codice genera i nodi con \texttt{chebpts1} di NumPy e valuta il polinomio "
+        r"in forma baricentrica con SciPy. \texttt{grid} è la griglia su $[-1,1]$ e \texttt{n} il grado.",
         r"\methodcode{4}{chebyshev}",
         "A grado 32, l'errore massimo sulla griglia di controllo vale circa "
         + number(errors["equispaced"], 2) + " sui nodi equispaziati e " + number(errors["chebyshev_roots"], 6)

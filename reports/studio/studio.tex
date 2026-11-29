@@ -22,7 +22,7 @@
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
 \newsavebox{\resulttable}
 \input{../latex/generated/numbers.tex}
-\title{\color{blu}\bfseries Studio\\[5pt]\Large Interpolazione numerica e ricostruzione di traiettorie}
+\title{\color{blu}\bfseries Studio\\[5pt]\Large Interpolazione e ricostruzione di traiettorie}
 \author{Lorenzo Maria Alberto Paoria\\\normalsize Analisi Numerica -- Prof. Sebastiano Boscarino}
 \date{Guida per capire il progetto e presentarlo all'orale}
 
@@ -127,6 +127,13 @@ Ogni base $L_i$ vale uno nel nodo $x_i$ e zero negli altri. Nel nodo $x_k$
 rimane quindi soltanto il termine $y_kL_k(x_k)=y_k$.
 Questa proprietà rende immediato il passaggio per tutti i dati.
 
+Nel progetto si usa \textbf{\texttt{BarycentricInterpolator} di SciPy}.
+La forma baricentrica valuta lo stesso polinomio di Lagrange in modo
+più stabile, senza espanderlo nei coefficienti monomiali. Non si usa
+\texttt{scipy.interpolate.lagrange}, la cui documentazione avverte di
+possibili problemi di stabilità. Non è un nuovo modello: nodi, valori
+e polinomio matematico restano gli stessi.
+
 \subsection{Newton: differenze divise e Horner}
 \[
  f[x_i]=y_i,\qquad
@@ -136,18 +143,18 @@ I coefficienti $d_k=f[x_0,\ldots,x_k]$ danno
 \[
  p_n(x)=d_0+d_1(x-x_0)+\cdots+d_n\prod_{j=0}^{n-1}(x-x_j).
 \]
-La forma annidata di Horner evita di ricalcolare tutti i prodotti:
+La forma annidata di Horner evita di ricalcolare tutti i prodotti.
+Il codice usa la classe SciPy \path{KroghInterpolator}.
+Con nodi distinti realizza l'interpolazione di Newton.
 \begin{lstlisting}
-d = y.astype(float).copy()
-for k in range(1, len(x)):
-    d[k:] = (d[k:] - d[k-1:-1]) / (x[k:] - x[:-k])
-p = np.full_like(query, d[-1], dtype=float)
-for i in range(len(x) - 2, -1, -1):
-    p = d[i] + (query - x[i]) * p
+from scipy.interpolate import KroghInterpolator
+model = KroghInterpolator(x, y)
+yq = model(query)
 \end{lstlisting}
 Con $m$ nodi la tabella costa $O(m^2)$ e Horner $O(m)$ per punto.
-La formula diretta di Lagrange implementata nel progetto costa invece
-$O(m^2)$ per punto; un sistema denso generico di Vandermonde costa $O(m^3)$.
+La valutazione baricentrica di Lagrange usata qui costa anch'essa $O(m)$
+per punto dopo la costruzione dei pesi. Un sistema denso generico
+di Vandermonde costa invece $O(m^3)$ per trovare i coefficienti.
 
 \subsection{Un esempio da saper rifare}
 Per nodi $0,1,3$ e valori $1,2,10$, le prime differenze divise sono
@@ -213,6 +220,8 @@ Per interpolare con grado al più $n$ si usano gli $n+1$ zeri di $T_{n+1}$:
 \]
 I nodi si addensano agli estremi e riducono le oscillazioni. Per portarli
 in $[a,b]$ si usa $t_j=(a+b)/2+(b-a)x_j/2$.
+Nel codice le radici sono generate da \texttt{chebpts1(n+1)} di NumPy;
+il polinomio del test è valutato con \texttt{BarycentricInterpolator}.
 
 A grado 32 il test dà un errore massimo campionato di circa 5058,96 sui
 nodi equispaziati e 0,001402 sulle radici di Chebyshev. La distribuzione
@@ -245,6 +254,8 @@ continua. Con $h_i=x_{i+1}-x_i$ e $\delta_i=(y_{i+1}-y_i)/h_i$,
  b_{i+1}=b_i+2c_i h_i.
 \]
 Il primo vincolo impone $c_0=0$ e rende unica questa specifica costruzione.
+La realizzazione usa \texttt{make\_interp\_spline} con \texttt{k=2} e
+\texttt{bc\_type=([(2, 0.0)], None)}, conservando lo stesso vincolo.
 
 \subsection{S3 e condizioni al bordo}
 Ogni tratto è cubico e la spline è $C^2$. Con $n$ intervalli ci sono $4n$
@@ -280,6 +291,8 @@ si restituisce direttamente il dato. La costruzione è priva di poli reali
 in aritmetica esatta, ma può comunque assumere valori molto grandi dentro
 un intervallo con pochi dati. Nel progetto questo accade sui gap estesi.
 L'algoritmo specifico è un approfondimento rispetto alle dispense.
+Nel codice si chiama \texttt{FloaterHormannInterpolator} di SciPy,
+senza riscriverne la costruzione dei pesi.
 
 \subsection{Trigonometrica e S3 periodica}
 Con periodo noto $T$, la base trigonometrica contiene seni e coseni di

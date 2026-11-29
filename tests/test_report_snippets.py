@@ -3,8 +3,10 @@ import runpy
 import unittest
 
 import numpy as np
+from scipy.interpolate import BarycentricInterpolator
+from numpy.polynomial.chebyshev import chebpts1
 
-from src.interpolation import Interpolator, NewtonPolynomial
+from src.interpolation import Interpolator
 from src.methods import VIDEO_METHODS
 
 SNIPPETS = Path(__file__).resolve().parents[1] / "reports/latex/snippets"
@@ -49,8 +51,8 @@ class ReportSnippetTests(unittest.TestCase):
     def test_chebyshev_snippet_matches_the_runge_experiment(self):
         degree = 16
         grid = np.linspace(-1., 1., 101)
-        nodes = np.sort(np.cos((2 * np.arange(degree + 1) + 1) * np.pi / (2 * (degree + 1))))
-        expected = NewtonPolynomial(nodes, 1 / (1 + 25 * nodes**2))(grid)
+        nodes = chebpts1(degree + 1)
+        expected = BarycentricInterpolator(nodes, 1 / (1 + 25 * nodes**2), rng=0)(grid)
         np.testing.assert_allclose(function("chebyshev")(degree, grid), expected, atol=1e-12)
 
 

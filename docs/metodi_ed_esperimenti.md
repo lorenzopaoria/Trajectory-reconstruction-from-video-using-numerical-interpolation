@@ -11,9 +11,9 @@ osservazioni prima e quattro dopo il gap.
 |---|---|---|
 | Interpolazione di dati discreti | 2–6 | Ricostruzione dei campioni nascosti |
 | Vandermonde | 7–9 | Sistema nella base monomiale |
-| Lagrange | 10–12 | Formula diretta |
+| Lagrange | 10–12 | Valutazione baricentrica SciPy dello stesso polinomio |
 | Resto e convergenza | 13–17 | Interpretazione dell'errore |
-| Newton, differenze divise, Horner | 18–27 | Costruzione e valutazione del polinomio |
+| Newton, differenze divise, Horner | 18–27 | KroghInterpolator sui nodi distinti |
 | Chebyshev | 28–32 | Test sulla funzione di Runge |
 | S1 e S3 | 35–41 | Interpolazione a tratti e condizioni al bordo |
 | Periodicità | 40 | Spline periodica su un segnale chiuso |
@@ -27,6 +27,20 @@ possono comunque essere lontane dai campioni nascosti: interpolare i dati
 noti non garantisce una buona ricostruzione all'interno di un gap ampio.
 S2 è un'estensione della definizione generale di spline; l'algoritmo
 Floater–Hormann è un approfondimento della famiglia razionale.
+
+## Funzioni di libreria utilizzate
+
+- Vandermonde: `numpy.vander`, `numpy.linalg.solve`, `Polynomial`.
+- Lagrange: `scipy.interpolate.BarycentricInterpolator`, con `rng=0`.
+  Si preferisce questa valutazione alla funzione `scipy.interpolate.lagrange`,
+  che la documentazione segnala come meno stabile. È lo stesso polinomio.
+- Newton: `scipy.interpolate.KroghInterpolator`, senza nodi ripetuti.
+- Floater–Hormann: `scipy.interpolate.FloaterHormannInterpolator`, `d=3`.
+- S1/S2: `make_interp_spline`, rispettivamente con `k=1` e `k=2`;
+  per S2 si conserva la derivata seconda iniziale nulla.
+- S3: `CubicSpline` con condizioni naturale, vincolata o periodica.
+- Chebyshev: `numpy.polynomial.chebyshev.chebpts1(n+1)`.
+- Trigonometrica: matrice seno/coseno e `numpy.linalg.solve`, adatti ai tempi incompleti.
 
 ## Esperimenti
 

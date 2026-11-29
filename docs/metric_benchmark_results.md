@@ -21,14 +21,14 @@ La trasformazione è utilizzata soltanto all'interno della zona calibrata.
 
 | Metodo | Gap | ADE (m) | RMS (m) |
 |---|---:|---:|---:|
-| Lagrange | 3 | 0.06739 | 0.09273 |
-| Lagrange | 6 | 0.19534 | 0.29439 |
-| Lagrange | 12 | 0.41659 | 0.59979 |
-| Lagrange | 24 | 2.60157 | 4.41926 |
-| Lagrange | 48 | 16.76787 | 29.26999 |
-| Lagrange | 72 | 25.01192 | 39.19827 |
-| Lagrange | 120 | 41.30099 | 63.70208 |
-| Lagrange | 240 | 130.04610 | 165.56652 |
+| Lagrange baricentrico | 3 | 0.06739 | 0.09273 |
+| Lagrange baricentrico | 6 | 0.19534 | 0.29439 |
+| Lagrange baricentrico | 12 | 0.41659 | 0.59979 |
+| Lagrange baricentrico | 24 | 2.60157 | 4.41926 |
+| Lagrange baricentrico | 48 | 16.76787 | 29.26999 |
+| Lagrange baricentrico | 72 | 25.01192 | 39.19827 |
+| Lagrange baricentrico | 120 | 41.30099 | 63.70208 |
+| Lagrange baricentrico | 240 | 130.04610 | 165.56652 |
 | Newton | 3 | 0.06739 | 0.09273 |
 | Newton | 6 | 0.19534 | 0.29439 |
 | Newton | 12 | 0.41659 | 0.59979 |

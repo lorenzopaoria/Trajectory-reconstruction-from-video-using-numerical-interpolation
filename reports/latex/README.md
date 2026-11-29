@@ -5,6 +5,8 @@ sui nodi, confronto in metri e una sezione autonoma **Conclusioni**.
 Le tabelle sono generate dai CSV, non ricopiate a mano.
 Ogni metodo è accompagnato dal proprio codice Python essenziale, disponibile
 anche nei file di `snippets/` e verificato rispetto all'implementazione del progetto.
+Lagrange è valutato in forma baricentrica con SciPy; non si usa la funzione
+`scipy.interpolate.lagrange`, meno stabile numericamente.
 Il testo chiarisce cosa sono i nodi e perché le tre formulazioni
 polinomiali producono praticamente la stessa curva.
 

@@ -623,16 +623,16 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 126.
+nput line 130.
  (snippets/vandermonde.py
 consecutive:
-) (snippets/lagrange.py
+) [2] (snippets/lagrange.py
 consecutive:
-) [2] (snippets/newton.py
+) (snippets/newton.py
 consecutive:
-) (snippets/s1.py
+) [3] (snippets/s1.py
 consecutive:
-) [3] (snippets/s3_natural.py
+) (snippets/s3_natural.py
 consecutive:
 ) (snippets/s3_clamped.py
 consecutive:
@@ -647,29 +647,28 @@ consecutive:
 ) [5]
 File: figures//clip_rene.jpg Graphic file (type bmp)
 <figures//clip_rene.jpg>
- [6] (generated/results.tex
+ (generated/results.tex [6]
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <10> on input line 21.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <7> on input line 21.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <5> on input line 21.
- [7]
 File: figures//course_comparison.png Graphic file (type bmp)
 <figures//course_comparison.png>
-) (generated/experiments.tex [8]
+ [7]) (generated/experiments.tex
 (snippets/chebyshev.py
 consecutive:
 )
 File: figures//chebyshev_runge.png Graphic file (type bmp)
 <figures//chebyshev_runge.png>
-) (generated/metric_results.tex [9]
+ [8]) (generated/metric_results.tex [9]
 File: figures//calibration_coverage.png Graphic file (type bmp)
 <figures//calibration_coverage.png>
 ) (generated/conclusions.tex [10
 
-]) [11
+])
+[11
 
-]
-(relazione_progetto.aux) )
-Output written on relazione_progetto.xdv (11 pages, 110344 bytes).
+] (relazione_progetto.aux) )
+Output written on relazione_progetto.xdv (11 pages, 91608 bytes).

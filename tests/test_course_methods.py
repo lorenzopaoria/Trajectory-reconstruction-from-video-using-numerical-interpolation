@@ -2,6 +2,7 @@ import copy
 import unittest
 
 import numpy as np
+from scipy.interpolate import BarycentricInterpolator, FloaterHormannInterpolator, KroghInterpolator, BSpline
 
 from src.benchmark import validate_saved_masks
 from src.interpolation import Interpolator
@@ -9,14 +10,15 @@ from src.methods import POLYNOMIAL_METHODS, VIDEO_METHODS
 
 
 class CourseMethodsTests(unittest.TestCase):
-    def test_affine_motion_and_physical_derivatives_for_every_video_method(self):
+    def test_affine_positions_and_supported_polynomial_or_spline_derivatives(self):
         times = np.array([100.0, 101.1, 102.4, 103.0, 106.0, 106.9, 107.5, 109.0])
         query = np.array([103.1, 104.3, 105.0, 105.9])
         for method in VIDEO_METHODS:
             with self.subTest(method=method):
                 model = Interpolator(method).fit(times, 3 * times - 12)
                 np.testing.assert_allclose(model.predict(query), 3 * query - 12, atol=1e-8)
-                np.testing.assert_allclose(model.derivative(query), 3, atol=1e-8)
+                if method != "rational_fh":
+                    np.testing.assert_allclose(model.derivative(query), 3, atol=1e-8)
 
     def test_interpolation_at_nodes_for_every_video_method(self):
         times = np.array([0.0, 0.1, 0.2, 0.3, 1.2, 1.3, 1.4, 1.5])
@@ -78,13 +80,37 @@ class CourseMethodsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Interpolator("trigonometric", period=2).fit([0, 1, 2], [0, 1, 0])
 
-    def test_rational_reproduces_cubic_and_derivatives_including_at_nodes(self):
+    def test_rational_reproduces_cubic_values_including_at_nodes(self):
         t = np.array([0.0, 0.1, 0.2, 0.3, 1.1, 1.2, 1.3, 1.4])
         model = Interpolator("rational_fh").fit(t, t ** 3 - 2 * t + 1)
         q = np.r_[t, 0.6, 0.8]
         np.testing.assert_allclose(model.predict(q), q ** 3 - 2 * q + 1, atol=1e-9)
-        np.testing.assert_allclose(model.derivative(q), 3 * q ** 2 - 2, atol=1e-8)
-        np.testing.assert_allclose(model.derivative(q, 2), 6 * q, atol=1e-7)
+
+    def test_models_use_the_official_scipy_implementations(self):
+        t = np.array([0., 0.1, 0.2, 0.3, 1.2, 1.3, 1.4, 1.5])
+        y = np.sin(t)
+        for name, expected in (("lagrange", BarycentricInterpolator), ("newton", KroghInterpolator),
+                               ("rational_fh", FloaterHormannInterpolator), ("s2", BSpline)):
+            with self.subTest(method=name):
+                self.assertIsInstance(Interpolator(name).fit(t, y).model, expected)
+
+    def test_quadratic_spline_preserves_the_observed_breakpoints(self):
+        t = np.array([10., 10.2, 10.4, 11.6, 11.8, 12.])
+        model = Interpolator("s2").fit(t, np.sin(t))
+        normalized = (t - t[0]) * model.scale - 1
+        np.testing.assert_allclose(np.unique(model.model.t), normalized, atol=1e-14)
+        self.assertAlmostEqual(float(model.model(-1., nu=2)), 0., places=10)
+
+    def test_rational_derivatives_are_explicitly_unsupported(self):
+        model = Interpolator("rational_fh").fit([0., 1., 2., 3.], [0., 1., 4., 9.])
+        for order in (1, 2):
+            with self.assertRaises(NotImplementedError):
+                model.derivative([0.5, 1.5], order)
+
+    def test_invalid_rational_degree_is_rejected(self):
+        for degree in (-1, 1.5, np.nan):
+            with self.assertRaises(ValueError):
+                Interpolator("rational_fh", rational_degree=degree).fit([0., 1., 2., 3.], [0., 1., 4., 9.])
 
 
 class SavedMasksTests(unittest.TestCase):

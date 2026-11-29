@@ -102,7 +102,8 @@ def build(destination):
     clip_index.parent.mkdir(parents=True)
     clip_index.write_text(index.replace("](", "](../../../../video/"))
     for relative in ("reports/generated/snapshot.json", "reports/generated/validation.json",
-                     "reports/generated/geometry_validation.json", "reports/generated/course/clip_validation.json",
+                     "reports/generated/geometry_validation.json", "reports/generated/library_migration_validation.json",
+                     "reports/generated/course/clip_validation.json",
                      "reports/reproduced/verification.json"):
         copy(relative)
     sources = destination / "sorgenti_relazione"

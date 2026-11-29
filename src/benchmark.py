@@ -237,7 +237,16 @@ def main():
         "s2_boundary": "second derivative of first interval is zero",
         "s3_clamped_boundary": "endpoint derivatives from local quadratics through first/last 3 visible samples",
         "rational": "Floater-Hormann, d=min(3, number_of_nodes-1); extension of the introduced rational family",
-        "polynomials": "same degree-at-most-(n-1) polynomial on n visible nodes, three independent implementations",
+        "polynomials": "same degree-at-most-(n-1) polynomial: NumPy Vandermonde, SciPy barycentric Lagrange, SciPy Krogh/Newton",
+        "implementations": {
+            "vandermonde": "numpy.vander / numpy.linalg.solve / numpy.polynomial.Polynomial",
+            "lagrange": "scipy.interpolate.BarycentricInterpolator, rng=0",
+            "newton": "scipy.interpolate.KroghInterpolator, distinct nodes",
+            "rational_fh": "scipy.interpolate.FloaterHormannInterpolator",
+            "s2": "scipy.interpolate.make_interp_spline(k=2, bc_type=([(2, 0)], None))",
+            "s1": "scipy.interpolate.make_interp_spline(k=1)",
+            "s3": "scipy.interpolate.CubicSpline with explicit boundary conditions",
+        },
         "code_sha256": {name: sha256_file(Path(__file__).with_name(name)) for name in (
             "interpolation.py", "benchmark.py", "gaps.py", "methods.py",
         )},

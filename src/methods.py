@@ -3,7 +3,7 @@
 METHODS = {
     "s1": {"label": "S1 lineare", "bgr": (255, 220, 0), "scope": "course"},
     "vandermonde": {"label": "Vandermonde", "bgr": (0, 165, 255), "scope": "course"},
-    "lagrange": {"label": "Lagrange", "bgr": (60, 230, 60), "scope": "course"},
+    "lagrange": {"label": "Lagrange baricentrico", "bgr": (60, 230, 60), "scope": "course"},
     "newton": {"label": "Newton", "bgr": (230, 70, 190), "scope": "course"},
     "s3_natural": {"label": "S3 naturale", "bgr": (255, 110, 60), "scope": "course"},
     "s3_clamped": {"label": "S3 vincolata", "bgr": (40, 225, 255), "scope": "course"},
