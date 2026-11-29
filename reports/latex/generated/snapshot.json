@@ -1,0 +1,70 @@
+{
+  "pixel_gaps": 2224,
+  "hidden_points": 70476,
+  "methods": 8,
+  "evaluations": 17792,
+  "failed_evaluations": 0,
+  "metric_gaps": 140,
+  "excluded_metric_gaps": 2084,
+  "scenes": [
+    {
+      "id": "urban_rene",
+      "frames": 8501,
+      "observations": 220970,
+      "valid_observations": 7356,
+      "device": "cpu",
+      "half": false
+    },
+    {
+      "id": "urban_sherbrooke",
+      "frames": 4000,
+      "observations": 40274,
+      "valid_observations": 2185,
+      "device": "cpu",
+      "half": false
+    }
+  ],
+  "clip_count": 12,
+  "clip_frames": 2805,
+  "clip_encoders": [
+    "libx264"
+  ],
+  "declared_tests": 54,
+  "gap_sizes": [
+    3,
+    6,
+    12,
+    24,
+    48,
+    72,
+    120,
+    240
+  ],
+  "pixel_mask_sha256": "ef57a8173e94161f5fe123b886181b726841c820ca02c23fa1bbffbf3b4e1d0e",
+  "pixel_run_python": "3.14.8",
+  "pixel_run_versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "predicted_positions": 563808,
+  "gap_counts": {
+    "3": 460,
+    "6": 460,
+    "12": 414,
+    "24": 309,
+    "48": 211,
+    "72": 177,
+    "120": 127,
+    "240": 66
+  },
+  "metric_gap_counts": {
+    "3": 36,
+    "6": 35,
+    "12": 27,
+    "24": 24,
+    "48": 8,
+    "72": 5,
+    "120": 3,
+    "240": 2
+  }
+}

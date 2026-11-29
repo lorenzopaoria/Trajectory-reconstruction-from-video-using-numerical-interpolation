@@ -135,7 +135,7 @@ def render(video_id, masks, predictions, root, output, encoder_name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, default=Path("data/urbantracker"))
-    parser.add_argument("--results", type=Path, default=Path("data/urbantracker/results/full_video"))
+    parser.add_argument("--results", type=Path, default=Path("data/urbantracker/results/course"))
     parser.add_argument("--output", type=Path, default=Path("reports/generated/static_full"))
     parser.add_argument("--encoder", choices=["h264_nvenc", "libx264"], default="h264_nvenc")
     args = parser.parse_args()
@@ -196,7 +196,7 @@ def main():
     lines = ["# Automobili con telecamera fissa: video completi", "",
              f"- Maschere: {run['mask_count']}; valutazioni: {run['evaluations']}; fallimenti: {run['failed_evaluations']}.",
              "- Tutti i frame originali sono elaborati e visualizzati; nessun limite alle ripetizioni dei gap per traccia.",
-             "- Gap di 3, 6, 12 e 24 frame lungo ogni tratto continuo utilizzabile; quattro osservazioni visibili tra gap.",
+              f"- Gap di {', '.join(map(str, run['config']['gap_sizes']))} frame; quattro osservazioni visibili tra gap.",
              "- Nessun punto nascosto in un gap è usato come supporto in un altro gap della stessa traccia.",
              "- Le box rosse sono riferimenti YOLO/ByteTrack nascosti, non bounding box ricostruite né annotazioni manuali.",
              "- Coordinate in pixel. I link geografici degli autori localizzano la scena, non ogni automobile.",

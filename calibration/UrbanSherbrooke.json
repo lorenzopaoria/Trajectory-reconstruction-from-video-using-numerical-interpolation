@@ -1,19 +1,11 @@
 {
-  "schema": "geminiport.ground-calibration",
-  "schema_version": 2,
-  "version": 2,
+  "schema": "trajectory.road-plane",
+  "schema_version": 1,
   "status": "ready",
   "camera_id": "UrbanSherbrooke",
-  "source_fingerprint": "331ea55f44ad5f14355b5eace7f22a0fd7d23c97671dbd82be1d7f7b39922f2f",
-  "crs": "EPSG:4326",
   "frame_width": 800,
   "frame_height": 600,
   "coords_normalized": true,
-  "created_at": "2026-09-22T16:51:11.666951+00:00",
-  "frame": {
-    "width": 800,
-    "height": 600
-  },
   "image_points": [
     [
       0.2702901074840764,
@@ -76,14 +68,14 @@
   ],
   "homography": [
     [
-      -814.1524352434595,
-      -2316.072328386872,
-      1687.0013851637832
-    ],
-    [
       920.8186054113759,
       -930.617016487747,
       -42.686065757574646
+    ],
+    [
+      -814.1524352434595,
+      -2316.072328386872,
+      1687.0013851637832
     ],
     [
       12.432657626958884,
@@ -94,10 +86,9 @@
   "local_origin": {
     "latitude": 45.521448156824626,
     "longitude": -73.56558713364139,
-    "datum": "WGS84",
     "axis_order": [
-      "north",
-      "east"
+      "east",
+      "north"
     ],
     "units": "m"
   },
@@ -110,9 +101,6 @@
     true,
     false
   ],
-  "outlier_indices": [
-    6
-  ],
   "residuals_m": [
     0.07447812926648993,
     0.16247112603121208,
@@ -123,34 +111,7 @@
     2.7786052542944137
   ],
   "rms_m": 0.2801552922646946,
-  "estimated_accuracy_m": 0.29965318453356826,
   "inlier_threshold_m": 1.0,
-  "homography_matrix": [
-    [
-      -814.1524352434595,
-      -2316.072328386872,
-      1687.0013851637832
-    ],
-    [
-      920.8186054113759,
-      -930.617016487747,
-      -42.686065757574646
-    ],
-    [
-      12.432657626958884,
-      60.79981022650001,
-      1.0
-    ]
-  ],
-  "point_errors_m": [
-    0.07447812926648993,
-    0.16247112603121208,
-    0.3859744104728265,
-    0.5143385889181795,
-    0.1521327225352802,
-    0.04809650002262192,
-    2.7786052542944137
-  ],
   "valid_image_polygon": [
     [
       0.21887129279458595,
@@ -173,21 +134,9 @@
       0.8126368431528663
     ]
   ],
-  "camera_north_offset_deg": 0.0,
-  "camera_location": null,
-  "metadata": {
-    "camera_id": "UrbanSherbrooke",
-    "preprocessing": {
-      "crop": null,
-      "zoom": 1.0,
-      "rotation_deg": 0.0,
-      "undistortion": false,
-      "unwrap": false,
-      "capture_width": 0,
-      "capture_height": 0
-    },
-    "source": {
-      "fingerprint": "331ea55f44ad5f14355b5eace7f22a0fd7d23c97671dbd82be1d7f7b39922f2f"
-    }
-  }
+  "source": {
+    "kind": "sha256",
+    "value": "ead4eada5a281e6a5054ea325abe939549e6440807a27c731aa9d54a4a0b71ef"
+  },
+  "preprocessing": {}
 }

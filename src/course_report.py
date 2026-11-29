@@ -73,6 +73,8 @@ def figures(summary, support, methods, output):
                      "o-", label=METHODS[method]["label"], color=plot_color(method))
     axes[0].set(title="8 nodi visibili: errore medio", xlabel="Frame nascosti", ylabel="ADE (pixel)")
     axes[1].set(title="Stessi gap di 24 frame, supporto variabile", xlabel="Nodi visibili", ylabel="ADE (pixel)")
+    axes[0].set_yscale("log")
+    axes[1].set_yscale("log")
     axes[1].set_xticks([4, 6, 8])
     for axis in axes:
         axis.grid(alpha=0.3)
@@ -103,7 +105,7 @@ def main():
         "# Confronto dei metodi del corso e clip dei passaggi", "",
         f"- {len(run['config']['methods'])} metodi nel benchmark stradale, {run['mask_count']} gap, {run['evaluations']} valutazioni.",
         f"- Fallimenti numerici: {run['failed_evaluations']}; maschere salvate riutilizzate: {run['reused_saved_masks']}.",
-        f"- {len(clips)} clip di passaggi, durata {min(c['duration_s'] for c in clips):.2f}–{max(c['duration_s'] for c in clips):.2f} s, codificate con NVENC.",
+        f"- {len(clips)} clip di passaggi, durata {min(c['duration_s'] for c in clips):.2f}–{max(c['duration_s'] for c in clips):.2f} s, codificate con {', '.join(sorted({c['encoder'] for c in clips}))}.",
         "- Ogni clip: riferimento YOLO/ByteTrack rosso acceso, zoom fisso e un riquadro per interpolatore.",
         "- Le clip sono illustrative e selezionate per movimento e distribuzione temporale, indipendentemente dagli errori. Le metriche coprono tutti i casi ammissibili dei video completi.",
         "", "**[Apri l'indice delle clip](clips/INDEX.md)**", "",
@@ -121,7 +123,7 @@ def main():
         lines.append(f"| {METHODS[row['method']]['label']} | {row['gap_size']} | "
                      + " | ".join(formatted) + f" | {row['failed_masks']} |")
     lines += ["", "I tempi sono misure descrittive di singoli fit, aggregate su molte prove; includono le due coordinate. Il calcolo del condizionamento è escluso dall'intervallo cronometrato.",
-              "Il condizionamento esportato si riferisce alla matrice monomiale sul tempo normalizzato, non a ogni famiglia di interpolatori. L'eccesso rispetto al rettangolo dei nodi di supporto è un indicatore geometrico, non un errore fisico.",
+              "Il condizionamento esportato si riferisce alla matrice monomiale sul tempo normalizzato. Si misura anche quanto le stime escono dal rettangolo dei nodi visibili.",
               "", "![Confronto](course_comparison.png)", "",
               "## Equivalenza delle formulazioni polinomiali", ""]
     for row in agreement:
@@ -134,7 +136,7 @@ def main():
               "- **Supporto:** 4, 6 e 8 osservazioni visibili sugli stessi punti nascosti. Per i polinomi corrispondono a gradi massimi 3, 5 e 7. Le maschere derivate mantengono l'esclusione globale dei campioni nascosti.",
               "", "![Chebyshev](experiments/chebyshev_runge.png)", "", "![Periodicità](experiments/periodic.png)", "",
               "La trigonometrica può riprodurre quasi esattamente il segnale sintetico perché questo appartiene alla base scelta. Ciò non dimostra superiorità sui video di traffico non periodici.",
-              "Le ricostruzioni stradali sono riferite a output YOLO/ByteTrack post-tracking, non a posizioni fisiche esatte o identità manualmente validate."]
+              "Gli errori confrontano le ricostruzioni con le traiettorie salvate di YOLO/ByteTrack prima della mascheratura."]
     (args.output / "RESULTS.md").write_text("\n".join(lines) + "\n")
     print(f"Course report: {args.output / 'RESULTS.md'}")
     for row in agreement:

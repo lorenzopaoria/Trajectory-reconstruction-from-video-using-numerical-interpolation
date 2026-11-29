@@ -1,0 +1,57 @@
+\section{Risultati sui video}
+
+Il confronto comprende \num{2224} gap e \num{70476} posizioni nascoste. Gli otto algoritmi producono \num{17792} valutazioni senza fallimenti numerici. Le tabelle riportano gli errori in pixel: un valore più basso indica una ricostruzione migliore.
+
+Vandermonde, Lagrange e Newton occupano una sola riga perché rappresentano lo stesso polinomio. Le differenze fra le loro valutazioni sono dovute agli arrotondamenti.
+
+\begin{table}[htbp]\centering
+\caption{ADE in pixel con otto nodi visibili. Le colonne indicano i frame nascosti.}
+\small
+\sbox{\resulttable}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Metodo & 3 & 6 & 12 & 24 & 48 & 72 & 120 & 240\\
+\midrule
+S1 & \num{0.3236} & \num{0.5601} & \num{0.7657} & \num{1.4955} & \num{3.5300} & \num{3.5188} & \num{6.6529} & \num{8.5124}\\
+S3 naturale & \num{0.3511} & \num{0.6502} & \num{0.9719} & \num{1.5922} & \num{3.5798} & \num{3.5237} & \num{6.4275} & \num{7.4947}\\
+S3 vincolata & \num{0.3510} & \num{0.6504} & \num{0.9728} & \num{1.5938} & \num{3.5879} & \num{3.5258} & \num{6.4438} & \num{7.5084}\\
+Vandermonde / Lagrange / Newton & \num{0.4638} & \num{1.1704} & \num{3.9302} & \num{15.9562} & \num{100.6058} & \num{248.5746} & \num{975.9780} & \num{5363.7152}\\
+S2 & \num{0.8377} & \num{1.4702} & \num{2.2292} & \num{3.7638} & \num{8.3894} & \num{9.4530} & \num{15.2416} & \num{19.7819}\\
+Floater--Hormann & \num{0.7388} & \num{2.2158} & \num{8.9385} & \num{39.4006} & \num{258.6886} & \num{646.3614} & \num{2583.1154} & \num{14289.1627}\\
+\bottomrule\end{tabular}}
+\ifdim\wd\resulttable>\linewidth\resizebox{\linewidth}{!}{\usebox{\resulttable}}\else\usebox{\resulttable}\fi
+\end{table}
+
+
+\begin{table}[htbp]\centering
+\caption{RMS in pixel con otto nodi visibili. Le colonne indicano i frame nascosti.}
+\small
+\sbox{\resulttable}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Metodo & 3 & 6 & 12 & 24 & 48 & 72 & 120 & 240\\
+\midrule
+S1 & \num{0.5857} & \num{1.3679} & \num{1.7336} & \num{3.7971} & \num{9.9167} & \num{9.5432} & \num{18.7976} & \num{27.3515}\\
+S3 naturale & \num{0.5274} & \num{1.3195} & \num{1.5925} & \num{2.6930} & \num{8.5506} & \num{5.5750} & \num{15.7011} & \num{11.9022}\\
+S3 vincolata & \num{0.5274} & \num{1.3194} & \num{1.5944} & \num{2.6949} & \num{8.5728} & \num{5.5766} & \num{15.7256} & \num{11.9057}\\
+Vandermonde / Lagrange / Newton & \num{0.6992} & \num{2.0077} & \num{9.8680} & \num{27.6547} & \num{202.0586} & \num{527.7697} & \num{2145.4382} & \num{9155.5031}\\
+S2 & \num{1.2640} & \num{2.4958} & \num{3.7126} & \num{6.0420} & \num{18.1186} & \num{17.3675} & \num{36.0548} & \num{34.0351}\\
+Floater--Hormann & \num{1.1212} & \num{3.6696} & \num{25.5998} & \num{72.3736} & \num{547.9719} & \num{1466.5718} & \num{5994.2933} & \num{25897.6324}\\
+\bottomrule\end{tabular}}
+\ifdim\wd\resulttable>\linewidth\resizebox{\linewidth}{!}{\usebox{\resulttable}}\else\usebox{\resulttable}\fi
+\end{table}
+
+
+\subsection{Come leggere il confronto fra S1 e S3}
+
+Con un gap di 24 frame, S1 ha ADE \num{1.4955} contro \num{1.5922} di S3 naturale: S1 sbaglia meno in media. Per RMS la situazione si inverte: \num{3.7971} per S1 e \num{2.6930} per S3. La cubica gestisce meglio gli scarti grandi, ai quali RMS assegna più peso.
+
+S1 unisce direttamente le osservazioni ai due lati del gap. Questo evita le oscillazioni che possono nascere stimando una curvatura da pochi dati rumorosi. S3 usa anche gli altri nodi e costruisce una curva più regolare: nei gap lunghi questa informazione può essere utile.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{course_comparison.png}
+
+\caption{A sinistra l'errore al crescere del gap; a destra l'effetto del numero di nodi. La scala verticale logaritmica permette di distinguere errori di grandezze molto diverse.}\end{figure}
+
+I polinomi globali peggiorano molto sui gap estesi. I nodi sono raccolti in due gruppi, prima e dopo la parte mancante: il polinomio può oscillare nell'intervallo centrale. Passare da Vandermonde a Newton non elimina questo comportamento, perché il polinomio è lo stesso.
+
+\FloatBarrier

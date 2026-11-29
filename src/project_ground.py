@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .common import read_csv, read_json, sha256_file, write_csv, write_json
+from . import calibration
 from .georeference import GroundCalibration, project_path, settings
 
 WORLD_FIELDS = ("east_m", "north_m", "latitude_deg", "longitude_deg")
@@ -14,7 +15,7 @@ WORLD_FIELDS = ("east_m", "north_m", "latitude_deg", "longitude_deg")
 def project_record(model, pixel):
     try:
         return {**model.project(pixel), "projection_valid": True, "projection_reason": ""}
-    except model.api.ProjectionError as error:
+    except calibration.ProjectionError as error:
         return {**{field: "" for field in WORLD_FIELDS}, "projection_valid": False, "projection_reason": str(error)}
 
 
@@ -54,9 +55,8 @@ def project_sequence(video, model, root, grid_step, output):
         "geojson_order": ["longitude", "latitude"],
         "fit_rms_m": model.document["rms_m"], "control_points": len(model.document["image_points"]),
         "inlier_control_points": sum(model.document["inlier_mask"]),
-        "calibration_backend": str(model.api.__file__),
-        "calibration_backend_sha256": sha256_file(model.api.__file__),
-        "geometry_backend_sha256": sha256_file(model.geometry.__file__),
+        "calibration_backend": "src/calibration.py",
+        "calibration_backend_sha256": sha256_file(calibration.__file__),
         "valid_image_polygon": model.document["valid_image_polygon"],
         "note": "Fit residual is not independent geographic accuracy; one ground plane inside the valid polygon",
     })

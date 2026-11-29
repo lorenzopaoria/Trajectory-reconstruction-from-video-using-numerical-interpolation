@@ -6,7 +6,8 @@ import unittest
 import numpy as np
 
 from src.common import write_csv, write_json
-from src.georeference import GroundCalibration, settings, shared_api
+from src.georeference import GroundCalibration, settings
+from src import calibration
 from src.metric_benchmark import calibrated_cases
 from src.project_ground import project_record, project_sequence
 
@@ -15,10 +16,6 @@ class GroundProjectionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.config = settings()
-        try:
-            cls.api, cls.geometry = shared_api(cls.config)
-        except FileNotFoundError as error:
-            raise unittest.SkipTest(str(error))
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(dir=Path(__file__).parent)
@@ -29,10 +26,10 @@ class GroundProjectionTests(unittest.TestCase):
         self.source = str(folder / "synthetic_plane.mp4")
         self.config["scenes"] = {"synthetic": {"camera_id": "TestGround", "source": self.source}}
         self.pixels = np.array([[100, 100], [900, 100], [900, 400], [100, 400]], dtype=float)
-        self.local_ne = np.array([[-15, -40], [-15, 40], [15, 40], [15, -40]], dtype=float)
-        world = self.geometry.local_to_wgs84(self.local_ne, (45.0, -73.0))
-        self.document = self.api.create_calibration_document(self.pixels, world, 1000, 500,
-                                                              camera_id="TestGround", source=self.source)
+        self.local_en = np.array([[-40, -15], [40, -15], [40, 15], [-40, 15]], dtype=float)
+        world = calibration.local_to_wgs84(self.local_en, (45.0, -73.0))
+        self.document = calibration.create_document(self.pixels, world, 1000, 500,
+                                                    camera_id="TestGround", source=self.source)
         write_json(folder / "TestGround.json", self.document)
         self.model = GroundCalibration(self.config, "synthetic", 1000, 500)
 
@@ -71,11 +68,69 @@ class GroundProjectionTests(unittest.TestCase):
         root = Path(self.directory.name)
         write_csv(root / "tracks" / "synthetic" / "tracks.csv", [{"x": 700, "y": 300}])
         changed = copy.deepcopy(self.document)
-        changed["metadata"]["note"] = "changed after model load"
+        changed["note"] = "changed after model load"
         write_json(self.model.path, changed)
         with self.assertRaisesRegex(ValueError, "changed during projection"):
             project_sequence("synthetic", self.model, root, 32, root / "output")
         self.assertFalse((root / "output" / "tracks_ground.csv").exists())
+
+    def test_rescaled_frame_preserves_normalized_projection(self):
+        result = self.model.projector.project([1400, 600], 2000, 1000)
+        np.testing.assert_allclose([result["east_m"], result["north_m"]], [20, 5], atol=1e-5)
+
+    def test_altered_homography_is_detected_from_fit_residual(self):
+        changed = copy.deepcopy(self.document)
+        changed["homography"][0][2] += 1
+        with self.assertRaises(ValueError):
+            calibration.RoadPlane(changed)
+
+    def test_nonmatching_preprocessing_is_rejected(self):
+        self.document["preprocessing"] = {"crop": [10, 10, 20, 20]}
+        write_json(self.model.path, self.document)
+        with self.assertRaisesRegex(ValueError, "preprocessing"):
+            GroundCalibration(self.config, "synthetic", 1000, 500)
+
+    def test_changed_video_content_is_rejected(self):
+        path = Path(self.source)
+        path.write_bytes(b"original video content")
+        self.document["source"] = calibration.source_identity(path)
+        write_json(self.model.path, self.document)
+        path.write_bytes(b"changed video content")
+        with self.assertRaisesRegex(ValueError, "source"):
+            GroundCalibration(self.config, "synthetic", 1000, 500)
+
+
+class NativeGeometryTests(unittest.TestCase):
+    def test_four_point_dlt_uses_full_right_nullspace(self):
+        image = np.array([[0., 0.], [1., 0.], [1., 1.], [0., 1.]])
+        matrix = np.array([[2., 0.2, 3.], [0.1, 5., -2.], [0.05, 0.1, 1.]])
+        ground = calibration.transform(matrix, image)
+        fitted = calibration.normalized_dlt(image, ground)
+        query = np.array([[0.2, 0.3], [0.7, 0.9]])
+        np.testing.assert_allclose(calibration.transform(fitted, query), calibration.transform(matrix, query), atol=1e-12)
+
+    def test_collinear_correspondences_are_rejected(self):
+        line = np.column_stack((np.arange(4), np.zeros(4)))
+        with self.assertRaises(ValueError):
+            calibration.normalized_dlt(line, line)
+
+    def test_robust_fit_does_not_force_an_outlier_into_the_model(self):
+        image = np.array([[0., 0.], [1., 0.], [1., 1.], [0., 1.], [0.4, 0.2], [0.3, 0.8]])
+        ground = 10 * image + [20, 5]
+        ground[-1] += [100, -100]
+        _, inliers, residuals = calibration.fit_plane(image, ground, threshold=0.01)
+        np.testing.assert_array_equal(inliers, [True, True, True, True, True, False])
+        self.assertLess(residuals[:-1].max(), 1e-10)
+
+    def test_local_chart_wraps_longitude_consistently(self):
+        local = np.array([[400., 50.], [-500., -20.]])
+        world = calibration.local_to_wgs84(local, (45., 179.999))
+        self.assertTrue(np.all(np.abs(world[:, 1]) <= 180))
+        np.testing.assert_allclose(calibration.wgs84_to_local(world, (45., 179.999)), local, atol=1e-6)
+
+    def test_local_chart_rejects_the_pole(self):
+        with self.assertRaises(ValueError):
+            calibration.local_to_wgs84([[1, 0]], (90, 0))
 
 
 class MetricSubsetTests(unittest.TestCase):

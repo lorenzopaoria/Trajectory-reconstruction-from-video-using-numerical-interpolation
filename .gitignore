@@ -6,3 +6,9 @@ data/
 models/
 runs/
 reports/generated/
+reports/reproduced/
+consegna_prof
+consegna_prof.zip
+consegna_prof.zip.part
+reports/studio/*.log
+reports/studio/*.pdf

@@ -1,0 +1,32 @@
+\clearpage\section{Confronto in metri}
+
+Per esprimere gli errori in metri, i punti dell'immagine vengono trasformati nel piano stradale con un'omografia. La trasformazione è ricavata da corrispondenze manuali tra immagine e strada, usando DLT normalizzato e SVD. Le coordinate ottenute sono Est e Nord.
+
+Si trasformano prima le osservazioni e poi si applicano gli stessi interpolatori. Il confronto comprende 140 gap per i quali tutti i punti necessari sono dentro la zona calibrata, mostrata in verde nella figura.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{calibration_coverage.png}
+
+\caption{Le zone del piano stradale utilizzate per il confronto in metri.}\end{figure}
+
+\begin{table}[htbp]\centering
+\caption{Errori in metri sui 24 gap di 24 frame della zona calibrata.}
+\small
+\sbox{\resulttable}{%
+\begin{tabular}{lrr}
+\toprule
+Metodo & ADE (m) & RMS (m)\\
+\midrule
+S1 & \num{0.1386} & \num{0.2072}\\
+S3 naturale & \num{0.2760} & \num{0.4498}\\
+S3 vincolata & \num{0.2761} & \num{0.4494}\\
+Vandermonde / Lagrange / Newton & \num{2.6016} & \num{4.4193}\\
+S2 & \num{0.5592} & \num{0.7909}\\
+Floater--Hormann & \num{6.0767} & \num{11.2531}\\
+\bottomrule\end{tabular}}
+\ifdim\wd\resulttable>\linewidth\resizebox{\linewidth}{!}{\usebox{\resulttable}}\else\usebox{\resulttable}\fi
+\end{table}
+
+
+Anche in questo sottoinsieme S1 ricostruisce bene le posizioni. Gli errori in pixel e in metri non si convertono con un unico fattore: la prospettiva cambia la scala nell'immagine. Le tabelle complete per tutte le lunghezze sono nei CSV allegati.
+
+\FloatBarrier

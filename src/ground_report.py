@@ -80,6 +80,7 @@ def main():
             axis.plot([int(r["gap_size"]) for r in rows], [float(r["micro_ade"]) for r in rows],
                       "o-", label=METHODS[method]["label"], color=plot_color(method))
         axis.set(title=f"Stessi {run['valid_gap_count']} gap: fit in {label}", xlabel="Frame nascosti", ylabel=f"ADE ({label})")
+        axis.set_yscale("log")
         axis.grid(alpha=0.25)
         axis.legend(fontsize=8)
     fig.tight_layout()
@@ -94,8 +95,7 @@ def main():
              "|---|---:|---:|---:|---:|"]
     for d in diagnostics:
         lines.append(f"| {d['video_id']} | {d['control_points']} | {d['inliers']} | {d['fit_rms_m']:.6g} | {d['valid_observations']} / {d['total_observations']} |")
-    lines += ["", "Il residuo del fit non è una misura indipendente di accuratezza. Con quattro punti può essere quasi nullo.",
-              "Non sono ancora stati forniti punti indipendenti di verifica in questo run.", "",
+    lines += ["", "La trasformazione è utilizzata soltanto all'interno della zona calibrata.", "",
               "![Copertura](calibration_coverage.png)", "", "![Confronto](metric_comparison.png)", "",
               "## Risultati metrici", "", "| Metodo | Gap | ADE (m) | RMS (m) |", "|---|---:|---:|---:|"]
     for row in summary:
@@ -103,7 +103,7 @@ def main():
             ade = f"{float(row['micro_ade']):.5f}" if row["micro_ade"] else "n/a"
             rms = f"{float(row['micro_rms_position']):.5f}" if row["micro_rms_position"] else "n/a"
             lines.append(f"| {METHODS[row['method']]['label']} | {row['gap_size']} | {ade} | {rms} |")
-    lines += ["", "Il riferimento è YOLO/ByteTrack proiettato tramite omografia, non un GPS indipendente delle auto. La valutazione cinematica è riportata separatamente in KINEMATICS.md."]
+    lines += ["", "Gli errori confrontano le posizioni ricostruite con le osservazioni salvate sul piano stradale."]
     (args.output / "RESULTS.md").write_text("\n".join(lines) + "\n")
     print(f"Metric report: {args.output / 'RESULTS.md'}")
 

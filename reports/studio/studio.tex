@@ -1,0 +1,386 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[utf8]{inputenc}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[italian]{babel}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,enumitem,xcolor,listings,fancyhdr,siunitx}
+\usepackage{xurl,hyperref,bookmark}
+\usepackage[expansion=false]{microtype}
+\definecolor{blu}{RGB}{25,65,105}
+\hypersetup{colorlinks=true,linkcolor=blu,urlcolor=blu,pdftitle={Studio: interpolazione di traiettorie},pdfauthor={Lorenzo Maria Alberto Paoria}}
+\sisetup{output-decimal-marker={,},group-separator={\,},group-minimum-digits=4}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,topsep=5pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Analisi Numerica}\fancyhead[R]{\small Guida al progetto}
+\fancyfoot[C]{\thepage}
+\lstset{language=Python,basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keywordstyle=\color{blu},frame=single,showstringspaces=false}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newsavebox{\resulttable}
+\input{../latex/generated/numbers.tex}
+\title{\color{blu}\bfseries Studio\\[5pt]\Large Interpolazione numerica e ricostruzione di traiettorie}
+\author{Lorenzo Maria Alberto Paoria\\\normalsize Analisi Numerica -- Prof. Sebastiano Boscarino}
+\date{Guida per capire il progetto e presentarlo all'orale}
+
+\begin{document}
+\maketitle\thispagestyle{empty}
+Questa guida raccoglie la teoria che serve per spiegare il progetto: che cosa
+si interpola, come funzionano i metodi e perché i risultati sono diversi.
+Per studiare, prova a rifare gli esempi e a rispondere alle domande finali
+senza leggere. La relazione da consegnare è un documento separato.
+\tableofcontents
+\clearpage
+
+\section{Il progetto in poche parole}
+Da due video a telecamera fissa si estraggono le posizioni delle automobili.
+YOLO11n individua ogni auto; ByteTrack collega le sue rilevazioni nei diversi
+frame. Il punto usato è il centro del bordo inferiore del rettangolo rilevato:
+\[
+ u=\frac{u_{\min}+u_{\max}}2,\qquad v=v_{\max}.
+\]
+Ogni auto ha quindi una successione di dati $(t_i,P_i)$, con
+$P_i=(u_i,v_i)$. Alcune posizioni consecutive vengono nascoste: questo
+intervallo è il \textbf{gap}. Gli interpolatori ricevono solo i punti visibili
+e ricostruiscono quelli mancanti.
+I \textbf{nodi} sono gli istanti visibili $t_i$, accompagnati dai valori
+noti della posizione. I campioni nascosti sono invece i punti in cui
+valutare la ricostruzione: non entrano fra i nodi del fit.
+
+Nel confronto principale si usano quattro osservazioni prima e quattro dopo
+ogni gap. Il lavoro è quindi svolto dopo avere acquisito il video. Il tempo è
+la variabile indipendente: si interpola separatamente $u(t)$ e $v(t)$ sugli
+stessi nodi temporali.
+
+Le posizioni nascoste sono conservate per confrontarle con le ricostruzioni.
+Non vengono utilizzate per scegliere i coefficienti. Il confronto comprende
+\PixelGapCount{} gap, \HiddenPointCount{} posizioni nascoste e otto algoritmi.
+
+\textbf{Frase da usare all'orale:} «Confronto diversi interpolatori sugli
+stessi dati mancanti, per capire quale ricostruisce meglio la traiettoria».
+
+\section{Che cosa significa interpolare}
+\textit{Dispense: Interpolazione.pdf, pp.~2--8.}
+
+Dati $n+1$ nodi distinti $x_i$ e valori $y_i$, si cerca una funzione $p$
+tale che $p(x_i)=y_i$ per ogni nodo. Passare per i nodi non basta a decidere
+come deve essere la curva fra essi: occorre scegliere una famiglia di funzioni.
+
+Nell'\textbf{interpolazione polinomiale} si cercano polinomi di grado al più
+$n$. Nelle \textbf{spline} si usano polinomi su intervalli diversi, raccordati
+con una certa regolarità. Nell'\textbf{interpolazione trigonometrica} si
+usano seni e coseni, adatti a segnali periodici.
+
+Un problema può essere lineare nei coefficienti senza rappresentare una
+retta. Per esempio $p(x)=a_0+a_1x+a_2x^2$ è lineare rispetto alle incognite
+$a_0,a_1,a_2$, ma è una funzione quadratica di $x$.
+
+\subsection{Esistenza e unicità del polinomio}
+Con $n+1$ nodi distinti esiste un unico polinomio di grado al più $n$ che
+interpola i dati. Per l'unicità, supponi che $p$ e $q$ siano due soluzioni.
+La differenza $p-q$ avrebbe $n+1$ zeri distinti, pur avendo grado al più $n$.
+Questo è possibile soltanto se $p-q$ è il polinomio nullo.
+L'esistenza si dimostra costruendo le basi di Lagrange.
+
+Con otto nodi il grado massimo è sette. Ricostruire 240 punti nascosti non
+fa aumentare il grado: quei punti sono valutazioni del polinomio, non nuovi
+vincoli del fit. Il grado è \emph{al più} sette: se i dati sono allineati,
+l'interpolante può essere una retta.
+
+\subsection{Tre problemi da distinguere}
+Interpolare significa passare per i dati. Approssimare ai minimi quadrati
+significa ridurre un errore complessivo, senza imporre il passaggio per ogni
+punto. Estrapolare significa valutare fuori dall'intervallo dei nodi.
+Nel progetto si ricostruiscono gap interni, delimitati da osservazioni.
+
+\section{Vandermonde, Lagrange e Newton}
+\textit{Dispense: pp.~7--12 e 18--27.}
+
+Le tre formule rappresentano \textbf{lo stesso polinomio}. Cambiano il modo
+di trovare i coefficienti e quello di valutare la curva.
+I coefficienti possono essere diversi perché riferiti a basi diverse,
+ma, usando gli stessi dati, il valore finale della funzione è lo stesso.
+Le piccole differenze del calcolo in macchina dipendono dagli arrotondamenti.
+
+\subsection{Vandermonde: risolvere un sistema}
+Nella base monomiale,
+\[
+ p_n(x)=\sum_{j=0}^n a_jx^j,\qquad Va=y,\qquad V_{ij}=x_i^j.
+\]
+Il determinante è $\det V=\prod_{0\leq j<i\leq n}(x_i-x_j)$: con nodi
+distinti è diverso da zero. Nel codice si usa \texttt{numpy.linalg.solve},
+senza calcolare esplicitamente l'inversa.
+
+Un determinante non nullo garantisce la soluzione matematica, non che i
+coefficienti siano poco sensibili agli arrotondamenti. Questo è il motivo
+per cui si considerano anche altre rappresentazioni.
+
+\subsection{Lagrange: usare basi cardinali}
+\[
+ L_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j},\qquad
+ p_n(x)=\sum_{i=0}^n y_iL_i(x).
+\]
+Ogni base $L_i$ vale uno nel nodo $x_i$ e zero negli altri. Nel nodo $x_k$
+rimane quindi soltanto il termine $y_kL_k(x_k)=y_k$.
+Questa proprietà rende immediato il passaggio per tutti i dati.
+
+\subsection{Newton: differenze divise e Horner}
+\[
+ f[x_i]=y_i,\qquad
+ f[x_i,\ldots,x_{i+k}]=\frac{f[x_{i+1},\ldots,x_{i+k}]-f[x_i,\ldots,x_{i+k-1}]}{x_{i+k}-x_i}.
+\]
+I coefficienti $d_k=f[x_0,\ldots,x_k]$ danno
+\[
+ p_n(x)=d_0+d_1(x-x_0)+\cdots+d_n\prod_{j=0}^{n-1}(x-x_j).
+\]
+La forma annidata di Horner evita di ricalcolare tutti i prodotti:
+\begin{lstlisting}
+d = y.astype(float).copy()
+for k in range(1, len(x)):
+    d[k:] = (d[k:] - d[k-1:-1]) / (x[k:] - x[:-k])
+p = np.full_like(query, d[-1], dtype=float)
+for i in range(len(x) - 2, -1, -1):
+    p = d[i] + (query - x[i]) * p
+\end{lstlisting}
+Con $m$ nodi la tabella costa $O(m^2)$ e Horner $O(m)$ per punto.
+La formula diretta di Lagrange implementata nel progetto costa invece
+$O(m^2)$ per punto; un sistema denso generico di Vandermonde costa $O(m^3)$.
+
+\subsection{Un esempio da saper rifare}
+Per nodi $0,1,3$ e valori $1,2,10$, le prime differenze divise sono
+$1$ e $4$; la seconda è $(4-1)/(3-0)=1$. Quindi
+\[
+ p(x)=1+x+x(x-1)=1+x^2,\qquad p(2)=5.
+\]
+Vandermonde e Lagrange devono dare lo stesso risultato.
+La forma di Newton usata qui non va confusa con l'iterazione di Newton
+per trovare gli zeri di una funzione.
+
+\section{Normalizzazione, condizionamento ed errore}
+\textit{Dispense: Interpolazione.pdf, pp.~9 e 13--17; Capitolo1.pdf, pp.~10--25.}
+
+Il tempo viene trasformato in
+\[
+ \tau=2\frac{t-t_{\min}}{t_{\max}-t_{\min}}-1.
+\]
+I nodi finiscono in $[-1,1]$. Questo limita lo squilibrio fra le potenze
+quando i tempi assoluti sono grandi. La normalizzazione cambia la variabile,
+non le posizioni osservate.
+
+Il \textbf{condizionamento} descrive la sensibilità del problema a piccole
+variazioni dei dati. La \textbf{stabilità} riguarda invece il comportamento
+dell'algoritmo in precisione finita. Per una matrice invertibile,
+$\kappa_2(V)=\norm V_2\norm{V^{-1}}_2$. Un valore grande segnala che
+piccole perturbazioni possono produrre grandi variazioni dei coefficienti.
+
+Bisogna distinguere l'errore della curva interpolante, il rumore dei dati
+e l'errore di arrotondamento. Cambiare base può aiutare nell'ultimo caso,
+ma non elimina automaticamente le oscillazioni dell'interpolante esatto.
+
+\subsection{La formula del resto}
+Se $f\in C^{n+1}[a,b]$ e i nodi sono distinti, per ogni punto di valutazione
+esiste un $\xi$ tale che
+\[
+ f(x)-p_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i).
+\]
+La formula collega l'errore alla regolarità della funzione e alla posizione
+dei nodi. Per dimostrarla si sottrae a $f-p_n$ un multiplo del prodotto
+nodale che annulli anche il punto $x$; la funzione risultante ha $n+2$ zeri.
+Applicando ripetutamente Rolle si ottiene la formula.
+
+Non basta aumentare $n$ per rendere piccolo il resto: anche la derivata
+di ordine $n+1$ e il prodotto nodale cambiano. Nei video la formula serve
+a interpretare il comportamento, mentre gli errori sono misurati sui punti nascosti.
+
+\section{Runge e Chebyshev: perché contano i nodi}
+\textit{Dispense: pp.~16--17 e 28--32.}
+
+Il test usa $f(x)=1/(1+25x^2)$ su $[-1,1]$. Con nodi equispaziati,
+aumentare il grado può generare forti oscillazioni vicino agli estremi.
+Questo è il fenomeno di Runge.
+
+I polinomi di Chebyshev sono
+\[
+ T_k(x)=\cos(k\arccos x),\quad T_0=1,\quad T_1=x,\quad
+ T_{k+1}=2xT_k-T_{k-1}.
+\]
+Per interpolare con grado al più $n$ si usano gli $n+1$ zeri di $T_{n+1}$:
+\[
+ x_j=\cos\frac{(2j+1)\pi}{2(n+1)},\qquad j=0,\ldots,n.
+\]
+I nodi si addensano agli estremi e riducono le oscillazioni. Per portarli
+in $[a,b]$ si usa $t_j=(a+b)/2+(b-a)x_j/2$.
+
+A grado 32 il test dà un errore massimo campionato di circa 5058,96 sui
+nodi equispaziati e 0,001402 sulle radici di Chebyshev. La distribuzione
+dei nodi può quindi contare più dell'aumento del grado.
+
+Chebyshev è una \emph{scelta dei nodi}, non una nuova formula per lo stesso
+insieme di tempi. I frame del video sono già fissati: non si inventano
+nuove osservazioni per spostarli su questi nodi.
+\begin{center}\includegraphics[width=.95\linewidth]{../latex/figures/chebyshev_runge.png}\end{center}
+
+\section{Spline: una curva costruita a tratti}
+\textit{Dispense: pp.~35--41.}
+
+Una spline di grado $m$ è polinomiale a tratti e, nella definizione del corso,
+appartiene a $C^{m-1}$. Significa che le derivate fino all'ordine $m-1$
+sono continue anche nei raccordi.
+
+\subsection{S1 e S2}
+Per S1 si uniscono i nodi consecutivi con rette:
+\[
+ s_i(x)=y_i+\frac{y_{i+1}-y_i}{x_{i+1}-x_i}(x-x_i).
+\]
+La funzione è continua, ma può avere spigoli. Nel gap dipende soltanto
+dagli estremi: per questo aggiungere altri nodi lontani non cambia S1.
+
+S2 usa quadratiche $s_i=y_i+b_i(x-x_i)+c_i(x-x_i)^2$ con derivata prima
+continua. Con $h_i=x_{i+1}-x_i$ e $\delta_i=(y_{i+1}-y_i)/h_i$,
+\[
+ b_0=\delta_0,\qquad c_i=\frac{\delta_i-b_i}{h_i},\qquad
+ b_{i+1}=b_i+2c_i h_i.
+\]
+Il primo vincolo impone $c_0=0$ e rende unica questa specifica costruzione.
+
+\subsection{S3 e condizioni al bordo}
+Ogni tratto è cubico e la spline è $C^2$. Con $n$ intervalli ci sono $4n$
+coefficienti. Interpolare gli estremi di ogni tratto dà $2n$ condizioni;
+la continuità delle prime due derivate nei nodi interni ne dà $2(n-1)$.
+Totale: $4n-2$. Mancano due condizioni.
+\begin{itemize}
+\item Naturale: $s''(a)=s''(b)=0$.
+\item Vincolata: si assegnano $s'(a)$ e $s'(b)$.
+\item Periodica: valori estremi compatibili e uguaglianza delle prime due derivate.
+\end{itemize}
+Nel progetto la vincolata stima le pendenze con tre osservazioni visibili
+per lato. Naturale e vincolata sono implementate con \texttt{CubicSpline}.
+
+Ponendo $M_i=s''(x_i)$, la continuità della derivata prima porta al sistema
+tridiagonale
+\[
+ h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}
+ =6(\delta_i-\delta_{i-1}).
+\]
+Per la naturale si aggiungono $M_0=M_n=0$. La struttura tridiagonale
+permette una soluzione efficiente. Una maggiore regolarità non garantisce
+però un minore errore: la curvatura stimata può risentire del rumore.
+
+\section{Razionale e interpolazione periodica}
+\subsection{Floater--Hormann}
+La forma è
+\[
+ r(x)=\frac{\sum_i w_i y_i/(x-x_i)}{\sum_i w_i/(x-x_i)},\qquad r(x_i)=y_i.
+\]
+I pesi dipendono da finestre locali di nodi; qui si usa $d=3$. Nei nodi
+si restituisce direttamente il dato. La costruzione è priva di poli reali
+in aritmetica esatta, ma può comunque assumere valori molto grandi dentro
+un intervallo con pochi dati. Nel progetto questo accade sui gap estesi.
+L'algoritmo specifico è un approfondimento rispetto alle dispense.
+
+\subsection{Trigonometrica e S3 periodica}
+Con periodo noto $T$, la base trigonometrica contiene seni e coseni di
+frequenze multiple di $2\pi/T$. Per $N=2M+1$ osservazioni si usa
+\[
+ p(t)=a_0+\sum_{k=1}^M\left[a_k\cos\left(\frac{2\pi kt}{T}\right)
+ +b_k\sin\left(\frac{2\pi kt}{T}\right)\right].
+\]
+Per $N=2M$ la convenzione del codice aggiunge il solo coseno dell'ultima
+armonica alle frequenze fino a $M-1$. L'estremo finale duplicato viene
+escluso. I coefficienti si trovano risolvendo il sistema sui tempi osservati.
+
+La spline periodica raccorda invece le prime due derivate agli estremi.
+Nel test sintetico il segnale appartiene alla base trigonometrica scelta:
+la sua ricostruzione quasi esatta è quindi attesa. La periodicità non viene
+imposta alle traiettorie stradali.
+
+\section{Protocollo ed errori: come leggere i risultati}
+Tutti i metodi ricevono gli stessi campioni visibili e ricostruiscono gli
+stessi campioni nascosti. Nessun nascosto viene riutilizzato come nodo in
+un altro gap. In questo modo si confrontano le formule, non insiemi di dati diversi.
+
+Per ogni campione si calcola $e_i=\norm{\widehat P_i-P_i}_2$, poi
+\[
+ \mathrm{ADE}=\frac1M\sum_i e_i,\qquad
+ \mathrm{RMS}=\sqrt{\frac1M\sum_i e_i^2}.
+\]
+ADE è l'errore medio; RMS penalizza maggiormente gli errori grandi.
+Per errori $1,1,4$ si ha ADE $=2$ e RMS $=\sqrt6\simeq2.449$.
+Un metodo con errori $2.1,2.1,2.1$ perde in ADE ma vince in RMS.
+Per questo i due indicatori vanno letti insieme.
+
+Nel confronto a otto nodi S1 funziona bene sui gap brevi e medi, mentre S3
+naturale migliora sui gap più lunghi e nell'RMS. Nello studio a quattro nodi
+anche Newton è competitivo: un polinomio di grado minore può essere meno
+sensibile al rumore. Non bisogna estendere il risultato di un supporto a tutti gli altri.
+
+\section{Perché c'è anche un confronto in metri}
+Una trasformazione del piano stradale associa i punti dell'immagine a
+coordinate Est/Nord in metri. Si ricava da corrispondenze manuali, con
+DLT normalizzato e SVD. Si utilizzano soltanto le osservazioni nella zona
+calibrata e si applicano gli stessi interpolatori dopo la trasformazione.
+
+Il confronto comprende \MetricGapCount{} gap. Serve a leggere l'errore
+anche in un'unità legata alla scena. Non basta moltiplicare tutti i pixel
+per un solo numero: la prospettiva cambia la scala da una parte all'altra
+dell'immagine. Il modulo che esegue la trasformazione è \texttt{src/calibration.py}.
+
+\section{Dove trovare le parti del codice}
+\begin{description}[style=nextline]
+\item[\texttt{src/interpolation.py}] Formule degli interpolatori, normalizzazione e valutazione.
+\item[\texttt{src/gaps.py}] Scelta riproducibile dei campioni nascosti e visibili.
+\item[\texttt{src/benchmark.py}] Fit, ricostruzione delle posizioni, ADE e RMS.
+\item[\texttt{src/course\_experiments.py}] Runge, periodicità e confronto tra 4/6/8 nodi.
+\item[\texttt{src/metric\_benchmark.py}] Confronto delle posizioni nel piano stradale.
+\item[\texttt{src/reproduce\_saved.py}] Ripete i calcoli e confronta i risultati con i CSV allegati.
+\end{description}
+I test controllano passaggio per i nodi, polinomi noti, condizioni delle
+spline, esclusione dei dati nascosti, trasformazioni geometriche e integrità
+delle clip. Sapere usare una libreria non sostituisce la spiegazione della formula.
+
+\input{../latex/generated/conclusions.tex}
+
+\section{Esercizi per controllare la comprensione}
+\begin{enumerate}
+\item \textbf{Otto nodi e 120 valori da ricostruire: qual è il grado massimo?}
+Sette. I 120 valori non entrano nelle condizioni del fit.
+\item \textbf{Retta tra $(0,1)$ e $(2,5)$: quanto vale in $x=0.5$?}
+La pendenza è 2, quindi $s(x)=1+2x$ e $s(0.5)=2$.
+\item \textbf{Nodi $0,2,4$, valori $0,4,16$: costruisci Newton.}
+Le prime differenze sono 2 e 6; la seconda è 1. Quindi $p(x)=2x+x(x-2)=x^2$.
+\item \textbf{Con quattro intervalli cubici quante condizioni al bordo servono?}
+Due: ci sono 16 coefficienti e 14 condizioni di interpolazione e raccordo.
+\item \textbf{Quali sono le tre radici di Chebyshev per un polinomio di grado due?}
+Sono $-\sqrt3/2$, $0$ e $\sqrt3/2$, cioè gli zeri di $T_3$.
+\end{enumerate}
+
+\section{Domande da orale}
+\begin{enumerate}
+\item \textbf{Che cosa interpoli?} Due coordinate della traiettoria, come funzioni del tempo.
+\item \textbf{Perché il polinomio è unico?} Due soluzioni darebbero una differenza con più zeri del proprio grado.
+\item \textbf{Perché le tre forme polinomiali coincidono?} Cambia la rappresentazione, non l'interpolante sugli stessi nodi.
+\item \textbf{Perché normalizzi il tempo?} Per limitare gli squilibri di scala delle potenze nella base monomiale.
+\item \textbf{Più nodi migliorano sempre?} No: il grado e la sensibilità al rumore possono aumentare.
+\item \textbf{Chebyshev è un algoritmo diverso?} È una distribuzione dei nodi; qui è studiata su una funzione nota.
+\item \textbf{Che cosa significa C2?} Funzione, derivata prima e derivata seconda continue nei raccordi.
+\item \textbf{Naturale e vincolata in che cosa differiscono?} La prima annulla le seconde derivate al bordo, la seconda assegna le prime.
+\item \textbf{Perché S1 può vincere?} La retta evita oscillazioni e si adatta bene a tratti quasi lineari.
+\item \textbf{Perché S3 resta utile?} Offre una curva più regolare e può ridurre l'errore nei gap lunghi e gli scarti grandi.
+\item \textbf{Perché ADE e RMS possono dare vincitori diversi?} RMS assegna più peso agli errori grandi.
+\item \textbf{Qual è la conclusione generale?} Metodo, supporto e metrica vanno scelti insieme, in base ai dati.
+\end{enumerate}
+
+\textbf{Schema per presentare il lavoro:} parti dal problema dei campioni
+mancanti; spiega i nodi visibili e le famiglie di interpolatori; mostra ADE
+e RMS; usa un esempio S1/S3 e il grafico di Runge; chiudi con la scelta
+motivata dei metodi. Il punto non è elencare tutte le tabelle, ma spiegare
+che cosa insegna ogni esperimento.
+
+\textbf{Riferimenti.} S. Boscarino, \emph{Interpolazione}, 28 aprile 2025;
+\emph{Capitolo1.pdf} per condizionamento ed errori; documentazione NumPy/SciPy;
+M.S. Floater e K. Hormann, \emph{Barycentric rational interpolation with no
+poles and high rates of approximation}, Numerische Mathematik 107 (2007), 315--331.
+\end{document}

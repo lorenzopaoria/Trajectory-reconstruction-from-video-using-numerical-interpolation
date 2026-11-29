@@ -1,0 +1,5 @@
+# Numerical reproduction from saved observations; tested with Python 3.14.
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.10.9
+opencv-python==5.0.0.93

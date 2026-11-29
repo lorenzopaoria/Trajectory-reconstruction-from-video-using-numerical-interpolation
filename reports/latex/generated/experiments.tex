@@ -1,0 +1,62 @@
+\section{Esperimenti complementari}
+
+\subsection{Quanti nodi conviene usare?}
+
+Il confronto viene ripetuto con 4, 6 e 8 osservazioni visibili, mantenendo gli stessi campioni nascosti. Per i polinomi il grado massimo passa rispettivamente da 3 a 5 e 7.
+
+\begin{table}[htbp]\centering
+\caption{ADE in pixel sugli stessi gap di 24 frame, variando il numero di nodi.}
+\small
+\sbox{\resulttable}{%
+\begin{tabular}{lrrr}
+\toprule
+Nodi & S1 & Newton & S3 naturale\\
+\midrule
+4 & \num{1.4955} & \num{1.4052} & \num{1.4162}\\
+6 & \num{1.4955} & \num{4.3946} & \num{1.5771}\\
+8 & \num{1.4955} & \num{15.9562} & \num{1.5922}\\
+\bottomrule\end{tabular}}
+\ifdim\wd\resulttable>\linewidth\resizebox{\linewidth}{!}{\usebox{\resulttable}}\else\usebox{\resulttable}\fi
+\end{table}
+
+
+Il polinomio peggiora aumentando i nodi: interpolare più osservazioni rumorose non significa ricostruire meglio la parte mancante. S1 non cambia, perché nel gap usa soltanto le due osservazioni che lo delimitano. Con quattro nodi Newton è competitivo: il risultato negativo dei polinomi con otto nodi non vale per ogni scelta del supporto.
+
+\subsection{Funzione di Runge e nodi di Chebyshev}
+
+Si interpola $f(x)=1/(1+25x^2)$ su $[-1,1]$, usando prima nodi equispaziati e poi le radici di Chebyshev $x_j=\cos((2j+1)\pi/(2(n+1)))$, con $j=0,\ldots,n$.
+
+Il codice seguente genera i nodi e valuta il polinomio di Newton, usando la classe \texttt{NewtonPolynomial} del progetto. \texttt{grid} è la griglia su $[-1,1]$ e \texttt{n} il grado.
+
+\methodcode{4}{chebyshev}
+
+A grado 32, l'errore massimo sulla griglia di controllo vale circa \num{5058.96} sui nodi equispaziati e \num{0.001402} sui nodi di Chebyshev. La distribuzione dei nodi può quindi contare più dell'aumento del grado. Nel video, invece, i tempi sono fissati dai frame: questo esperimento serve a capire il fenomeno, non a spostare i dati delle auto.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\linewidth]{chebyshev_runge.png}
+
+\caption{Con nodi equispaziati aumentare il grado può produrre oscillazioni; i nodi di Chebyshev le riducono.}\end{figure}
+
+\subsection{Dati periodici}
+
+Un ultimo test usa la traiettoria chiusa $P(t)=(12\cos(2\pi t/T)+1.5\cos(4\pi t/T),8\sin(2\pi t/T))$, con $T=6$ s. Si nascondono otto campioni e si confrontano spline e interpolazione trigonometrica.
+
+\begin{table}[htbp]\centering
+\caption{Esempio periodico: ADE sui primi otto campioni nascosti, in unità del segnale sintetico.}
+\small
+\sbox{\resulttable}{%
+\begin{tabular}{lr}
+\toprule
+Metodo & ADE\\
+\midrule
+S1 & \num{1.025}\\
+S3 naturale & \num{0.02781}\\
+S3 periodica & \num{0.0274}\\
+Trigonometrica & \num{3.828e-09}\\
+\bottomrule\end{tabular}}
+\ifdim\wd\resulttable>\linewidth\resizebox{\linewidth}{!}{\usebox{\resulttable}}\else\usebox{\resulttable}\fi
+\end{table}
+
+
+La trigonometrica riproduce quasi esattamente questo segnale perché contiene proprio le armoniche della base scelta. La spline periodica impone invece una chiusura regolare. Il test mostra che il metodo deve essere adatto al tipo di dati: la periodicità non viene imposta ai passaggi stradali.
+
+\FloatBarrier

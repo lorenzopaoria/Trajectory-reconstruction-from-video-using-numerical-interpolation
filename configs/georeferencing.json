@@ -1,6 +1,5 @@
 {
-  "geminiport_root": "~/Work/GeminiPort-Master/GeminiPort",
-  "calibration_directory": "calibration",
+  "calibration_directory": "data/urbantracker/local_calibration",
   "scenes": {
     "urban_sherbrooke": {
       "camera_id": "UrbanSherbrooke",

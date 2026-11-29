@@ -2,7 +2,7 @@
   {
     "file": "figures/course_comparison.png",
     "source": "reports/generated/course/course_comparison.png",
-    "sha256": "f548a32b9cc35d6462353b33b92f7d5f2554a54fadf3de58a9807f738959356b"
+    "sha256": "a5c169bb349a98480075c5666330ae3b0511117d1799d0f092f9fcbde996ab07"
   },
   {
     "file": "figures/chebyshev_runge.png",
@@ -10,18 +10,13 @@
     "sha256": "42acf4bcd38c48d5090fcadca82cab6b216c3fe071fc1c62f97663575dedfe14"
   },
   {
-    "file": "figures/periodic.png",
-    "source": "reports/generated/course/experiments/periodic.png",
-    "sha256": "40b3d48d3f92288b3dbe8851875f6d9d8e37f159021373bcf9f90f411b8be8a6"
-  },
-  {
     "file": "figures/clip_rene.jpg",
-    "source": "reports/generated/course/clips/urban_rene_car1229_f00611.jpg",
-    "sha256": "1db2fd158be1b5e6a787d1767bf2ce2b356240c2c39a17eeecbf45e721271ec0"
+    "source": "reports/generated/course/clips/urban_rene_car1142_f00611.jpg",
+    "sha256": "ec8b519b15977319bc2f840166332fe59704137e459db6b6d7738a27ebdf301b"
   },
   {
     "file": "figures/calibration_coverage.png",
     "source": "reports/generated/ground/calibration_coverage.png",
-    "sha256": "d69610f1a9d40f443508c1dc8dfff4e645b5b65409719d9484f6788abcfc51a7"
+    "sha256": "eb0e099d055e4ab0605cbb9fd59394a97370337c7cec25251f09138e3b91a00a"
   }
 ]

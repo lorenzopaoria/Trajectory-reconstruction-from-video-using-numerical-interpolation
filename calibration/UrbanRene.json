@@ -1,19 +1,11 @@
 {
-  "schema": "geminiport.ground-calibration",
-  "schema_version": 2,
-  "version": 2,
+  "schema": "trajectory.road-plane",
+  "schema_version": 1,
   "status": "ready",
   "camera_id": "UrbanRene",
-  "source_fingerprint": "19189150eeec50f58038ae1dbd15859cfc005a38e9b3543926930c49f05cd460",
-  "crs": "EPSG:4326",
   "frame_width": 1280,
   "frame_height": 720,
   "coords_normalized": true,
-  "created_at": "2026-09-22T16:53:55.610759+00:00",
-  "frame": {
-    "width": 1280,
-    "height": 720
-  },
   "image_points": [
     [
       0.32673790804140124,
@@ -52,14 +44,14 @@
   ],
   "homography": [
     [
-      -54.05306304194341,
-      -168.35896716660037,
-      147.56485499295883
-    ],
-    [
       135.62782787212757,
       -82.74287469869347,
       2.161997776750564
+    ],
+    [
+      -54.05306304194341,
+      -168.35896716660037,
+      147.56485499295883
     ],
     [
       -0.5202371492078928,
@@ -70,10 +62,9 @@
   "local_origin": {
     "latitude": 45.4945526283771,
     "longitude": -73.57433610969447,
-    "datum": "WGS84",
     "axis_order": [
-      "north",
-      "east"
+      "east",
+      "north"
     ],
     "units": "m"
   },
@@ -83,7 +74,6 @@
     true,
     true
   ],
-  "outlier_indices": [],
   "residuals_m": [
     1.4888583356622763e-14,
     2.416106516409301e-14,
@@ -91,31 +81,7 @@
     8.188600426433445e-15
   ],
   "rms_m": 1.5827591137448794e-14,
-  "estimated_accuracy_m": 1.810243883278178e-14,
   "inlier_threshold_m": 1.0,
-  "homography_matrix": [
-    [
-      -54.05306304194341,
-      -168.35896716660037,
-      147.56485499295883
-    ],
-    [
-      135.62782787212757,
-      -82.74287469869347,
-      2.161997776750564
-    ],
-    [
-      -0.5202371492078928,
-      0.7865326553679082,
-      1.0
-    ]
-  ],
-  "point_errors_m": [
-    1.4888583356622763e-14,
-    2.416106516409301e-14,
-    1.1382899616642114e-14,
-    8.188600426433445e-15
-  ],
   "valid_image_polygon": [
     [
       0.29035006966560506,
@@ -134,21 +100,9 @@
       0.8073994824840764
     ]
   ],
-  "camera_north_offset_deg": 0.0,
-  "camera_location": null,
-  "metadata": {
-    "camera_id": "UrbanRene",
-    "preprocessing": {
-      "crop": null,
-      "zoom": 1.0,
-      "rotation_deg": 0.0,
-      "undistortion": false,
-      "unwrap": false,
-      "capture_width": 0,
-      "capture_height": 0
-    },
-    "source": {
-      "fingerprint": "19189150eeec50f58038ae1dbd15859cfc005a38e9b3543926930c49f05cd460"
-    }
-  }
+  "source": {
+    "kind": "sha256",
+    "value": "cde5eca7ae6aa8c77fec82280148e67e79ad47cbf53ab0cc3396930b353140a9"
+  },
+  "preprocessing": {}
 }

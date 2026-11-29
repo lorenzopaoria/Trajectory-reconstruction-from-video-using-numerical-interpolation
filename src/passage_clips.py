@@ -157,7 +157,16 @@ def path_line(image, points, color, thickness, outline=True):
         cv2.polylines(image, [segment], False, color, thickness, cv2.LINE_AA)
 
 
-def render_clip(event, frame_rows, reference, predictions, hidden, gap_sizes, methods, output):
+def encoding_options(encoder):
+    if encoder == "h264_nvenc":
+        return ["-c:v", encoder, "-preset", "p4", "-rc", "vbr", "-cq", "20", "-b:v", "0"]
+    if encoder == "libx264":
+        return ["-c:v", encoder, "-preset", "fast", "-crf", "20", "-threads", "2"]
+    raise ValueError(f"Unsupported encoder: {encoder}")
+
+
+def render_clip(event, frame_rows, reference, predictions, hidden, gap_sizes, methods, output,
+                encoder_name="h264_nvenc"):
     x1, y1, x2, y2 = event["crop_xyxy"]
     factor = min((TILE_W - 12) / (x2 - x1), (IMAGE_H - 8) / (y2 - y1))
     width, height = round((x2 - x1) * factor), round((y2 - y1) * factor)
@@ -180,8 +189,7 @@ def render_clip(event, frame_rows, reference, predictions, hidden, gap_sizes, me
     destination = output / event["filename"]
     command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
                "-pixel_format", "bgr24", "-video_size", f"{video_width}x{video_height}",
-               "-framerate", str(fps), "-i", "pipe:0", "-c:v", "h264_nvenc", "-preset", "p4",
-               "-rc", "vbr", "-cq", "20", "-b:v", "0", "-pix_fmt", "yuv420p",
+               "-framerate", str(fps), "-i", "pipe:0", *encoding_options(encoder_name), "-pix_fmt", "yuv420p",
                "-movflags", "+faststart", str(destination)]
     encoded = 0
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
@@ -235,11 +243,11 @@ def render_clip(event, frame_rows, reference, predictions, hidden, gap_sizes, me
         finally:
             encoder.stdin.close()
         if encoder.wait() != 0:
-            raise RuntimeError("NVENC encoding failed")
+            raise RuntimeError(f"{encoder_name} encoding failed")
     if encoded != event["frame_count"]:
         raise ValueError("Clip frame count mismatch")
     return dict(event, encoded_frames=encoded, fps=fps, duration_s=encoded / fps,
-                encoder="h264_nvenc", methods=list(methods), reference_color="#FF0000",
+                encoder=encoder_name, methods=list(methods), reference_color="#FF0000",
                 video_sha256=sha256_file(destination), width=video_width, height=video_height)
 
 
@@ -250,6 +258,8 @@ def main():
     parser.add_argument("--config", type=Path, default=Path("configs/clips.json"))
     parser.add_argument("--output", type=Path, default=Path("reports/generated/course/clips"))
     parser.add_argument("--select-only", action="store_true")
+    parser.add_argument("--encoder", choices=["h264_nvenc", "libx264"],
+                        help="Override the configured encoder; libx264 works without an NVIDIA GPU")
     args = parser.parse_args()
     cv2.setNumThreads(1)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -261,8 +271,10 @@ def main():
         if sha256_file(path) != digest:
             raise ValueError(f"Reference data changed: {path}")
     config = read_json(args.config)
-    if config["encoder"] != "h264_nvenc":
-        parser.error("This clip configuration requires GPU encoding with h264_nvenc")
+    if args.encoder:
+        config["encoder"] = args.encoder
+    if config["encoder"] not in ("h264_nvenc", "libx264"):
+        parser.error("Unsupported clip encoder; choose h264_nvenc or libx264")
     events, counts = choose_passages(args.data_root, manifest, config)
     if not events:
         raise ValueError("No moving passages satisfy the clip criteria")
@@ -301,9 +313,10 @@ def main():
         for event in grouped:
             key = (video, event["track_id"])
             rendered.append(render_clip(event, frame_rows, references[event["track_id"]], predictions[event["clip_id"]],
-                                        hidden[key], gap_sizes[key], run["config"]["methods"], args.output))
+                                         hidden[key], gap_sizes[key], run["config"]["methods"], args.output,
+                                         encoder_name=config["encoder"]))
             write_json(args.output / "manifest.json", rendered)
-            print(f"NVENC: {event['filename']} ({event['frame_count']} frames)", flush=True)
+            print(f"{config['encoder']}: {event['filename']} ({event['frame_count']} frames)", flush=True)
     lines = ["# Clip dei passaggi delle automobili", "",
              "Rosso acceso: riferimento YOLO/ByteTrack. Ogni riquadro confronta lo stesso passaggio con un metodo diverso.",
              "Le clip sono selezionate per movimento e distribuzione temporale, non per errore ottenuto.",

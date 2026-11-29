@@ -87,12 +87,21 @@ def prepare(scene, data_root):
             print(f"Already prepared: {output.name}, {existing['frame_count']} frames", flush=True)
             return
 
-    probe = subprocess.run([
+    probe_command = [
         "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_packets", "-show_streams",
         "-show_entries", "packet=pts_time:stream=nb_frames,width,height,codec_name,pix_fmt",
         "-of", "json", str(video),
-    ], check=True, capture_output=True, text=True)
+    ]
+    probe = subprocess.run(probe_command, check=True, capture_output=True, text=True)
     probe_data = json.loads(probe.stdout)
+    generated_pts = any("pts_time" not in row for row in probe_data["packets"])
+    if generated_pts:
+        probe = subprocess.run([probe_command[0], "-fflags", "+genpts", *probe_command[1:]],
+                               check=True, capture_output=True, text=True)
+        probe_data = json.loads(probe.stdout)
+        if any("pts_time" not in row for row in probe_data["packets"]):
+            raise ValueError("Video timestamps unavailable even with FFmpeg genpts")
+        print(f"{scene}: missing source PTS; using FFmpeg genpts", flush=True)
     stream = probe_data["streams"][0]
     stamps = np.sort([float(row["pts_time"]) for row in probe_data["packets"]])
     if len(stamps) != int(stream["nb_frames"]):
@@ -114,7 +123,8 @@ def prepare(scene, data_root):
     ) else ["-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264",
             "-preset", "ultrafast", "-threads", "2", "-crf", "20", "-pix_fmt", "yuv420p"]
     subprocess.run([
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(video),
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        *(["-fflags", "+genpts"] if generated_pts else []), "-i", str(video),
         "-map", "0:v:0", "-an", *encoding,
         "-fps_mode", "passthrough", "-movflags", "+faststart", str(output / "video.mp4"),
     ], check=True)
@@ -123,7 +133,8 @@ def prepare(scene, data_root):
         "duration_between_first_last_s": float(seconds[-1]), "preview_fps": float(fps),
         "camera_motion": "fixed", "gps_subject": None, "source": source,
         "frame_storage": "source_video",
-        "timestamp_policy": "original video presentation timestamps; zero-based frame index",
+        "timestamp_policy": ("FFmpeg genpts presentation timestamps; zero-based frame index" if generated_pts
+                             else "original video presentation timestamps; zero-based frame index"),
         "full_source_video": True, "frames_csv_sha256": sha256_file(output / "frames.csv"),
         "video_sha256": sha256_file(output / "video.mp4"),
     })
