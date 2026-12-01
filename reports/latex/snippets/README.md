@@ -5,9 +5,8 @@ Le otto funzioni chiamano le stesse API NumPy/SciPy di `src/interpolation.py`.
 
 Lagrange usa `BarycentricInterpolator` (lo stesso polinomio, valutato in
 forma più stabile), Newton `KroghInterpolator` con nodi distinti e
-Floater–Hormann la classe SciPy ufficiale. S2 conserva il vincolo
-iniziale tramite `bc_type=([(2, 0.0)], None)`. Non sono copie manuali
-dei relativi algoritmi di libreria.
+Floater–Hormann la classe SciPy ufficiale. S2 impone la derivata seconda
+iniziale nulla tramite `bc_type=([(2, 0.0)], None)`.
 
 Per i metodi video, `x` contiene i tempi visibili normalizzati, `y` una
 coordinata delle osservazioni e `xq` i tempi da ricostruire, normalizzati

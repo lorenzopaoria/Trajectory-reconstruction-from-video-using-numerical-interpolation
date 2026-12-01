@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def build(destination):
     destination = Path(destination).resolve()
     if destination.exists():
-        raise FileExistsError(f"Choose a new output directory; not overwriting {destination}")
+        raise FileExistsError(f"Output directory already exists: {destination}")
     facts, _, _ = collect(ROOT)
     destination.mkdir(parents=True)
 
@@ -36,8 +36,8 @@ def build(destination):
             copy(p.relative_to(ROOT))
     index_path = destination / "docs/indice_progetto.md"
     index_path.write_text(index_path.read_text().replace(
-        "../reports/latex/relazione_progetto.tex",
-        "../sorgenti_relazione/relazione_progetto.tex"))
+        "- [Sorgenti LaTeX](../reports/latex/relazione_progetto.tex)",
+        "- [Codici Python della relazione](../reports/latex/snippets/README.md)"))
     for name in ("course_comparison.png", "metric_comparison.png", "calibration_coverage.png",
                   "multimethod_interpolation_clip.jpg"):
         copy(Path("docs/assets") / name)
@@ -93,7 +93,7 @@ def build(destination):
         shutil.copy2(clips_root / clip["filename"], destination / "video" / clip["filename"])
         shutil.copy2(clips_root / (clip["clip_id"] + ".jpg"), destination / "video" / (clip["clip_id"] + ".jpg"))
     write_json(destination / "video/manifest.json", selected)
-    index = "# Due clip dimostrative incluse\n\nIl run locale completo contiene dodici clip; questa copia ne include una per scena.\n\n"
+    index = "# Clip dimostrative\n\nIl benchmark comprende dodici clip; la consegna include una clip per scena.\n\n"
     for clip in selected:
         index += f"- [{clip['video_id']}]({clip['filename']}) — {clip['duration_s']:.2f} s, {clip['encoded_frames']} frame.\n"
     (destination / "video/README.md").write_text(index)
@@ -105,30 +105,18 @@ def build(destination):
                      "reports/generated/course/clip_validation.json",
                      "reports/reproduced/verification.json"):
         copy(relative)
-    sources = destination / "sorgenti_relazione"
-    sources.mkdir()
-    report = ROOT / "reports/latex"
-    for name in ("relazione_progetto.tex", "README.md", "figure_sources.json"):
-        shutil.copy2(report / name, sources / name)
-    for folder in ("generated", "figures", "snippets"):
-        for source in sorted((report / folder).iterdir()):
-            if source.is_file() and source.suffix in (".tex", ".json", ".png", ".jpg", ".py", ".md"):
-                target = sources / folder / source.name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, target)
     (destination / "README.md").write_text(f"""# Consegna — Ricostruzione di traiettorie mediante interpolazione
 
 Lorenzo Maria Alberto Paoria — Matricola 1000016111  
 Analisi Numerica — Prof. Sebastiano Boscarino
 
-## Cosa aprire
+## Contenuto
 
 1. `relazione_progetto.pdf`: teoria, protocollo, risultati e limiti.
-2. `video/README.md`: due clip, una per scena (delle dodici verificate nel run completo).
+2. `video/README.md`: due clip dimostrative, una per scena.
 3. `docs/`: metodi, tabelle e spiegazioni operative.
 4. `src/` e `tests/`: implementazione e verifiche.
-5. `sorgenti_relazione/`: sorgenti LaTeX, figure e codici, anche per Overleaf.
-6. `reports/latex/snippets/`: codici Python essenziali mostrati per ogni metodo.
+5. `reports/latex/snippets/`: codici Python essenziali mostrati per ogni metodo.
 
 ## Risultati inclusi
 
@@ -138,7 +126,7 @@ Analisi Numerica — Prof. Sebastiano Boscarino
 `reports/generated/` documentano conteggi e verifiche dell'esecuzione completa.
 Gli errori confrontano le ricostruzioni con le posizioni salvate di YOLO/ByteTrack.
 
-## Riproduzione numerica senza GPU e senza video originali
+## Riproduzione numerica
 
 Con Python 3.14, dalla radice di questa cartella:
 
@@ -151,28 +139,25 @@ python -m src.reproduce_saved
 ```
 
 Il comando scrive nuovi risultati in `reports/reproduced/` e verifica
-numericamente le tabelle rispetto ai valori inclusi. Le proiezioni sono
-riusate con controllo degli hash: non è una nuova calibrazione della scena.
-Il test di codifica clip è opzionale se FFmpeg/ffprobe o libx264 non sono disponibili.
-Le dipendenze YOLO/PyTorch servono solo per rifare il tracking, non per questa verifica.
+numericamente le tabelle rispetto ai valori di riferimento. Il calcolo
+utilizza le osservazioni e le proiezioni salvate, su CPU, con verifica degli hash.
+Il test di codifica delle clip richiede FFmpeg/ffprobe e libx264; viene saltato
+se queste dipendenze non sono disponibili.
 
-## Scelta dei file
+## Dati e dipendenze
 
-Non sono inclusi ambiente virtuale, cache, modelli, video originali, log,
-grandi predizioni rigenerabili o `studio.pdf` (dispensa personale).
-Le proiezioni contengono tutte e sole le righe valide, senza alterare i numeri.
-Gli hash originali e quelli di esportazione sono nei file `projection.json`
-delle due sequenze in `data/urbantracker/georeferenced/`.
-L'assenza di una riga significa proiezione invalida, non un valore da interpolare.
-I percorsi assoluti rimasti in vecchi metadati descrivono la provenienza e
-non sono usati per aprire video durante la riproduzione numerica.
+Le proiezioni in `data/urbantracker/georeferenced/` contengono le osservazioni
+valide nel piano stradale. I file `projection.json` registrano gli hash dei
+dati. Le righe mancanti corrispondono a proiezioni invalide, escluse dal confronto.
 
-La documentazione dei comandi video riguarda la directory di lavoro completa,
-non i video volutamente esclusi da questa copia. I PDF e le tabelle sono gli
-stessi dell'esecuzione documentata. Il progetto riguarda la ricostruzione delle posizioni.
+I comandi di tracking e compilazione descritti in `docs/esecuzione.md`
+riguardano la directory di lavoro del progetto: il tracking richiede i video
+e le dipendenze YOLO/PyTorch; la compilazione richiede i sorgenti LaTeX.
+La consegna contiene il PDF della relazione, il codice Python e i dati
+per la riproduzione numerica.
 
 Fonte video: Urban Tracker, Jodoin/Bilodeau/Saunier, WACV 2014.
-Calibrazione e proiezione sono implementate nel modulo autonomo `src/calibration.py`.
+Calibrazione e proiezione del piano stradale sono implementate in `src/calibration.py`.
 """)
     checksums = {str(p.relative_to(destination)): sha256_file(p)
                  for p in sorted(destination.rglob("*")) if p.is_file()}

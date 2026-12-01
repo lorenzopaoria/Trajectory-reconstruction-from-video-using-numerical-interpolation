@@ -323,7 +323,7 @@ def main():
              "Le osservazioni rosse nei gap sono disponibili solo al valutatore. S2 e razionale FH sono etichettate come estensioni.", ""]
     for clip in rendered:
         lines += [f"## {clip['video_id']} — auto {clip['track_id']}", "",
-                  f"[Apri clip]({clip['filename']}) · {clip['duration_s']:.2f} s · frame {clip['start_frame']}–{clip['end_frame']}", "",
+                  f"[Clip]({clip['filename']}) · {clip['duration_s']:.2f} s · frame {clip['start_frame']}–{clip['end_frame']}", "",
                   f"![Anteprima]({clip['clip_id']}.jpg)", ""]
     (args.output / "INDEX.md").write_text("\n".join(lines))
 

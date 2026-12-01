@@ -1,14 +1,13 @@
-# Calibrazione autonoma del piano stradale
+# Calibrazione del piano stradale
 
-La geometria del progetto è implementata interamente in `src/calibration.py`:
-DLT normalizzato, SVD, selezione robusta delle corrispondenze, conversioni
-locali WGS84 e proiezione nel poligono valido. Non richiede altri progetti,
-servizi o interfacce grafiche di calibrazione.
+La calibrazione associa i punti dell'immagine alle coordinate del piano
+stradale mediante un'omografia. Il modulo `src/calibration.py` calcola la
+trasformazione con DLT normalizzato, SVD e selezione robusta delle corrispondenze.
+Le coordinate locali sono espresse in **Est/Nord in metri** e possono essere
+convertite in latitudine e longitudine WGS84.
 
-Le corrispondenze manuali già misurate e le omografie salvate sono state
-conservate, senza stimare nuovi punti o ampliare artificialmente il dominio.
-Il formato del progetto è `trajectory.road-plane`, versione 1. Tutte le
-coordinate locali e le righe della matrice usano **Est/Nord in metri**.
+I file JSON usano il formato `trajectory.road-plane`, versione 1, e contengono
+le corrispondenze, la matrice dell'omografia e il poligono di validità.
 
 ## Dati e limiti
 
@@ -19,10 +18,10 @@ posizioni misurate delle telecamere né punti da inserire automaticamente nel fi
 
 Sherbrooke ha 7 corrispondenze, 6 inlier e RMS del fit circa 0,280 m;
 René-Lévesque ha 4 corrispondenze e residuo quasi nullo. Il residuo misura
-l'accordo della trasformazione con i punti usati nel fit. Il confronto metrico aggiornato è
+l'accordo della trasformazione con i punti usati nel fit. Il confronto metrico è
 nel [report dei risultati](metric_benchmark_results.md).
 
-## Verificare le calibrazioni salvate
+## Verifica delle calibrazioni
 
 ```bash
 python -m src.calibrate_ground --status
@@ -34,20 +33,19 @@ python -m src.ground_report
 Le corrispondenze sono in `calibration/`; le copie di esecuzione in
 `data/urbantracker/local_calibration/`. Nella modalità con video originale
 si controllano SHA-256 del contenuto del video, rapporto d'aspetto,
-preprocessing e identità della camera. Copiare lo stesso video in un percorso
-diverso non ne cambia l'identità. Un video modificato viene invece rifiutato.
+preprocessing e identità della camera. L'identificazione tramite contenuto
+rimane valida anche quando cambia il percorso del file.
 
-## Stimare una nuova calibrazione
+## Stima di una calibrazione
 
-1. Individuare punti **sul piano stradale** riconoscibili sia nell'immagine
-   sia in una fonte geografica attendibile.
-2. Registrare almeno quattro coppie non degeneri; preferire 6–10 punti ben
-   distribuiti, senza attribuire precisione centimetrica a click approssimativi.
-3. Preparare un file JSON con `image_points_px` (coppie pixel u/v) e
-   `world_points_lat_lon` (coppie latitudine/longitudine), nello stesso ordine.
-   I valori devono essere realmente misurati: non sono forniti esempi fittizi
-   che possano essere scambiati per punti delle scene.
-4. Eseguire il fit, quindi controllare residui, inlier e dominio risultante.
+La stima richiede almeno quattro corrispondenze non degeneri fra punti
+**sul piano stradale** dell'immagine e coordinate geografiche misurate.
+Una distribuzione di 6–10 punti su tutta la zona di interesse permette
+di controllare meglio il fit. La precisione dipende dalle misure dei punti.
+
+Il file di ingresso contiene `image_points_px` (coppie pixel u/v) e
+`world_points_lat_lon` (coppie latitudine/longitudine), nello stesso ordine.
+Il comando restituisce la calibrazione e i relativi residui:
 
 ```bash
 python -m src.calibrate_ground --scene urban_sherbrooke --points punti_misurati.json
@@ -65,28 +63,28 @@ non una trasformazione geodetica globale.
 Il flusso è **bottom center in pixel → omografia → Est/Nord → interpolazione
 in metri → latitudine/longitudine**. Una singola omografia non descrive tetti,
 facciate o strade a quote diverse. I punti esterni al poligono valido vengono
-marcati invalidi, senza inventare coordinate sostitutive.
+marcati invalidi ed esclusi dal confronto metrico.
 
 Il benchmark accetta soltanto gap con tutti i supporti e i riferimenti
 nascosti nel dominio valido. La baseline pixel usa gli stessi casi. Il
 riferimento metrico è la traiettoria salvata, trasformata nello stesso piano.
 
-Per riprodurre la proiezione salvata senza aprire i video:
+La modalità seguente riutilizza le proiezioni salvate:
 
 ```bash
 python -m src.metric_benchmark --saved-projections --output reports/reproduced/ground
 ```
 
-Si verificano hash dei file e uguaglianza dello snapshot della calibrazione;
-non si esegue una nuova stima. `src/coordinates.py` offre separatamente una
-conversione ECEF/ENU: non viene sostituita implicitamente alla carta locale
-usata nella pipeline calibrata.
+La modalità verifica gli hash dei file e lo snapshot della calibrazione.
+La trasformazione utilizzata resta quella salvata. Il modulo
+`src/coordinates.py` contiene anche una conversione ECEF/ENU, distinta dalla
+carta locale adottata per il piano stradale.
 
 ## Checkpoint indipendenti
 
-`calibration/checkpoints_template.csv` contiene soltanto l'intestazione.
-Compilare `calibration/checkpoints.csv` con punti **non usati nel fit** e
-coordinate attendibili, poi eseguire:
+`calibration/checkpoints_template.csv` definisce le colonne dei punti di
+verifica. Il file `calibration/checkpoints.csv` raccoglie punti **non usati
+nel fit** e le relative coordinate di riferimento. Il confronto si esegue con:
 
 ```bash
 python -m src.project_ground --checkpoints calibration/checkpoints.csv

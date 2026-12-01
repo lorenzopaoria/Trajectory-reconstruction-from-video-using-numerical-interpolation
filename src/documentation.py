@@ -39,8 +39,8 @@ Vandermonde, Lagrange e Newton rappresentano lo stesso polinomio. Lo studio
 con 4/6/8 nodi mostra che aumentare il grado non migliora sempre il risultato.
 Lagrange è calcolato con `BarycentricInterpolator` di SciPy, preferito alla
 funzione `lagrange` per la maggiore stabilità della valutazione baricentrica.
-Newton usa `KroghInterpolator`, Floater–Hormann la classe SciPy ufficiale;
-anche le spline usano le funzioni di libreria con i vincoli dichiarati.
+Newton usa `KroghInterpolator`, Floater–Hormann la classe SciPy ufficiale.
+Le spline usano le funzioni di libreria con i vincoli dichiarati.
 
 ![Confronto degli interpolatori](docs/assets/course_comparison.png)
 
@@ -54,10 +54,10 @@ anche le spline usano le funzioni di libreria con i vincoli dichiarati.
 
 ## Materiale
 
-- [Relazione con conclusioni separate](relazione_progetto.pdf)
+- [Relazione del progetto](relazione_progetto.pdf)
 - [Metodi e pagine delle dispense](docs/metodi_ed_esperimenti.md)
 - [Risultati in pixel](docs/pixel_benchmark_results.md) e [in metri](docs/metric_benchmark_results.md)
-- [Come eseguire il progetto](docs/esecuzione.md)
+- [Esecuzione del progetto](docs/esecuzione.md)
 - [Calibrazione del piano stradale](docs/calibrazione.md)
 - [Sorgenti della relazione](reports/latex/relazione_progetto.tex)
 - [Codici Python mostrati sotto i singoli metodi](reports/latex/snippets/README.md)
@@ -72,13 +72,13 @@ python -m unittest discover -s tests -v
 python -m src.reproduce_saved
 ```
 
-Il comando ricalcola le posizioni e confronta i nuovi risultati con i CSV
-inclusi, senza richiedere video originali o GPU. Scrive in `reports/reproduced/`.
-Per questa riproduzione servono i dati salvati della consegna; il solo clone
-Git non contiene i grandi file esclusi da `.gitignore`.
+Il comando ricalcola le posizioni su CPU a partire dalle osservazioni salvate
+e confronta i risultati con i CSV di riferimento. Gli output sono scritti in
+`reports/reproduced/`. I dati numerici necessari sono inclusi nella consegna;
+i file di grandi dimensioni sono esclusi dal repository tramite `.gitignore`.
 
-`consegna_prof/` è la copia selezionata da inviare. `studio.pdf` è la guida
-personale per ripassare teoria, esempi e conclusioni.
+`consegna_prof/` contiene il materiale della consegna. `studio.pdf` raccoglie
+la teoria, gli esempi e l'interpretazione dei risultati.
 """,
         "docs/metodi_ed_esperimenti.md": """# Metodi ed esperimenti
 
@@ -117,7 +117,7 @@ Floater–Hormann è un approfondimento della famiglia razionale.
 - Newton: `scipy.interpolate.KroghInterpolator`, senza nodi ripetuti.
 - Floater–Hormann: `scipy.interpolate.FloaterHormannInterpolator`, `d=3`.
 - S1/S2: `make_interp_spline`, rispettivamente con `k=1` e `k=2`;
-  per S2 si conserva la derivata seconda iniziale nulla.
+  per S2 si impone la derivata seconda iniziale nulla.
 - S3: `CubicSpline` con condizioni naturale o vincolata.
 
 ## Esperimenti
@@ -162,9 +162,9 @@ Jodoin, Bilodeau e Saunier, WACV 2014.
 """,
         "reports/latex/README.md": """# Relazione
 
-La relazione tratta obiettivo, interpolatori, confronto sui video, esperimenti
-sui nodi, confronto in metri e una sezione autonoma **Conclusioni**.
-Le tabelle sono generate dai CSV, non ricopiate a mano.
+La relazione presenta obiettivo, interpolatori, confronto sui video, studio
+del numero di nodi, confronto in metri e conclusioni.
+Le tabelle sono generate dai CSV del benchmark.
 Ogni metodo è accompagnato dal proprio codice Python essenziale, disponibile
 anche nei file di `snippets/` e verificato rispetto all'implementazione del progetto.
 Lagrange è valutato in forma baricentrica con SciPy; non si usa la funzione
@@ -179,7 +179,7 @@ python reports/latex/build_report.py
 Il comando aggiorna `relazione_progetto.pdf` nella radice e prepara i sorgenti.
 Tectonic o pdfLaTeX sono necessari soltanto per compilare il PDF.
 Le cartelle `generated/`, `figures/` e `snippets/`, insieme al file `.tex`,
-costituiscono i sorgenti autonomi da caricare anche su Overleaf. Non vengono creati archivi.
+contengono i sorgenti della relazione, compilabili anche su Overleaf.
 `--output-directory` consente una compilazione separata.
 """,
         "reports/generated/LOCAL_RUN.md": f"""# Esecuzione di riferimento

@@ -32,8 +32,8 @@ Vandermonde, Lagrange e Newton rappresentano lo stesso polinomio. Lo studio
 con 4/6/8 nodi mostra che aumentare il grado non migliora sempre il risultato.
 Lagrange è calcolato con `BarycentricInterpolator` di SciPy, preferito alla
 funzione `lagrange` per la maggiore stabilità della valutazione baricentrica.
-Newton usa `KroghInterpolator`, Floater–Hormann la classe SciPy ufficiale;
-anche le spline usano le funzioni di libreria con i vincoli dichiarati.
+Newton usa `KroghInterpolator`, Floater–Hormann la classe SciPy ufficiale.
+Le spline usano le funzioni di libreria con i vincoli dichiarati.
 
 ![Confronto degli interpolatori](docs/assets/course_comparison.png)
 
@@ -47,10 +47,10 @@ anche le spline usano le funzioni di libreria con i vincoli dichiarati.
 
 ## Materiale
 
-- [Relazione con conclusioni separate](relazione_progetto.pdf)
+- [Relazione del progetto](relazione_progetto.pdf)
 - [Metodi e pagine delle dispense](docs/metodi_ed_esperimenti.md)
 - [Risultati in pixel](docs/pixel_benchmark_results.md) e [in metri](docs/metric_benchmark_results.md)
-- [Come eseguire il progetto](docs/esecuzione.md)
+- [Esecuzione del progetto](docs/esecuzione.md)
 - [Calibrazione del piano stradale](docs/calibrazione.md)
 - [Sorgenti della relazione](reports/latex/relazione_progetto.tex)
 - [Codici Python mostrati sotto i singoli metodi](reports/latex/snippets/README.md)
@@ -65,10 +65,10 @@ python -m unittest discover -s tests -v
 python -m src.reproduce_saved
 ```
 
-Il comando ricalcola le posizioni e confronta i nuovi risultati con i CSV
-inclusi, senza richiedere video originali o GPU. Scrive in `reports/reproduced/`.
-Per questa riproduzione servono i dati salvati della consegna; il solo clone
-Git non contiene i grandi file esclusi da `.gitignore`.
+Il comando ricalcola le posizioni su CPU a partire dalle osservazioni salvate
+e confronta i risultati con i CSV di riferimento. Gli output sono scritti in
+`reports/reproduced/`. I dati numerici necessari sono inclusi nella consegna;
+i file di grandi dimensioni sono esclusi dal repository tramite `.gitignore`.
 
-`consegna_prof/` è la copia selezionata da inviare. `studio.pdf` è la guida
-personale per ripassare teoria, esempi e conclusioni.
+`consegna_prof/` contiene il materiale della consegna. `studio.pdf` raccoglie
+la teoria, gli esempi e l'interpretazione dei risultati.

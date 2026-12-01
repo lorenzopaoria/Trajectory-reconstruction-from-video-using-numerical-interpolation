@@ -1,4 +1,4 @@
-"""Project saved trajectories through real user calibrations; export metres and WGS84."""
+"""Map saved trajectories to the calibrated road plane and WGS84 coordinates."""
 
 import argparse
 from pathlib import Path
@@ -80,7 +80,7 @@ def check_independent_points(path, models, output):
     valid = [row["error_m"] for row in rows if row["error_m"] != ""]
     write_json(output / "checkpoint_summary.json", {"supplied": len(rows), "valid": len(valid),
                "rms_m": float(np.sqrt(np.mean(np.square(valid)))) if valid else None,
-               "policy": "checkpoints must be separate from fitting control points, supplied by the user"})
+               "policy": "checkpoints are independent of the fitting control points"})
 
 
 def main():

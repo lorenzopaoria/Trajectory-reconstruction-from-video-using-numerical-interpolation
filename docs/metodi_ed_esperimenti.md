@@ -35,7 +35,7 @@ Floater–Hormann è un approfondimento della famiglia razionale.
 - Newton: `scipy.interpolate.KroghInterpolator`, senza nodi ripetuti.
 - Floater–Hormann: `scipy.interpolate.FloaterHormannInterpolator`, `d=3`.
 - S1/S2: `make_interp_spline`, rispettivamente con `k=1` e `k=2`;
-  per S2 si conserva la derivata seconda iniziale nulla.
+  per S2 si impone la derivata seconda iniziale nulla.
 - S3: `CubicSpline` con condizioni naturale o vincolata.
 
 ## Esperimenti

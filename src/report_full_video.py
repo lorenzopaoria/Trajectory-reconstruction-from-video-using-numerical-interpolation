@@ -209,7 +209,7 @@ def main():
             f"- Frame con almeno una ricostruzione: **{item['frames_with_reconstruction']}**; "
             f"dal frame {item['first_reconstructed_frame']} al frame {item['last_reconstructed_frame']}.",
             f"- Tracce ricostruite: {item['reconstructed_tracks']}; osservazioni nascoste: {item['hidden_car_observations']}.",
-            f"- [Apri il video completo]({Path(item['video']).name}).", "",
+            f"- [Video completo]({Path(item['video']).name}).", "",
         ])
     lines += ["## Errori di posizione", "", "| Metodo | Gap | ADE (px) | RMS (px) | Copertura |",
               "|---|---:|---:|---:|---:|"]

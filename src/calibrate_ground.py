@@ -1,4 +1,4 @@
-"""Inspect road calibrations or fit a native document from measured JSON points."""
+"""Inspect road-plane calibrations or fit a calibration from measured JSON points."""
 
 import argparse
 import json

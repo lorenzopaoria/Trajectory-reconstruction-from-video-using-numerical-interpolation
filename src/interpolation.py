@@ -35,7 +35,7 @@ class Interpolator:
                 left = Polynomial.fit(tau[:n], y[:n], n - 1).deriv()(tau[0])
                 right = Polynomial.fit(tau[-n:], y[-n:], n - 1).deriv()(tau[-1])
             else:
-                # User-supplied derivatives are in physical time, not normalized tau.
+                # Endpoint derivatives are expressed in physical time.
                 left, right = np.asarray(self.endpoint_derivatives, dtype=float) / self.scale
             self.model = CubicSpline(tau, y, bc_type=((1, left), (1, right)), extrapolate=False)
         elif self.method == "vandermonde":
@@ -53,7 +53,7 @@ class Interpolator:
                 raise ValueError("Rational degree must be a nonnegative integer")
             self.model = FloaterHormannInterpolator(tau, y, d=min(int(d), len(t) - 1))
         elif self.method == "s2":
-            # Preserve the original first-piece second derivative equal to zero.
+            # The first piece has a zero second derivative at the left endpoint.
             # k=2 alone would select a different default knot/boundary policy.
             self.model = make_interp_spline(tau, y, k=2, bc_type=([(2, 0.0)], None))
         else:

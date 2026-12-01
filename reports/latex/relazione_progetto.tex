@@ -77,19 +77,19 @@ coordinata della posizione. Si interpola quindi una coordinata alla volta,
 usando gli stessi tempi per entrambe.
 
 \subsection*{Che cosa sono i nodi nel video}
-Un nodo è un istante in cui conosciamo il valore da interpolare. Nel nostro
-caso corrisponde a un frame visibile, del quale sono note le coordinate
+Un nodo è un istante in cui è noto il valore da interpolare. Nel progetto
+corrisponde a un frame visibile, del quale sono note le coordinate
 dell'automobile. Per esempio, per costruire $u(t)$ il dato è la coppia
 $(t_i,u_i)$: $t_i$ è il nodo temporale e $u_i$ il valore osservato.
 Per $v(t)$ si usano gli stessi istanti, con i valori $v_i$.
 
 Usare \textbf{otto nodi} significa quindi fornire al metodo otto
 osservazioni note: quattro prima e quattro dopo il tratto mancante.
-I frame nascosti nel gap sono invece i punti in cui vogliamo valutare
+I frame nascosti nel gap sono invece i punti in cui viene valutata
 la ricostruzione: \textbf{non sono nodi usati per costruirla}.
 Un gap di 120 frame può dunque essere ricostruito con soli otto nodi.
 
-\subsection*{Come leggere i codici Python}
+\subsection*{Codici Python dei metodi}
 Ogni metodo è accompagnato dal codice essenziale di costruzione e
 valutazione, coerente con \path{src/interpolation.py}. Si considerano
 array NumPy monodimensionali: \texttt{t} contiene i tempi visibili,

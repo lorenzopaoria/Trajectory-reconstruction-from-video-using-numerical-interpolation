@@ -24,14 +24,14 @@
 \input{../latex/generated/numbers.tex}
 \title{\color{blu}\bfseries Studio\\[5pt]\Large Interpolazione e ricostruzione di traiettorie}
 \author{Lorenzo Maria Alberto Paoria\\\normalsize Analisi Numerica -- Prof. Sebastiano Boscarino}
-\date{Guida per capire il progetto e presentarlo all'orale}
+\date{Teoria, esempi e risultati del progetto}
 
 \begin{document}
 \maketitle\thispagestyle{empty}
-Questa guida raccoglie la teoria che serve per spiegare il progetto: che cosa
-si interpola, come funzionano i metodi e perché i risultati sono diversi.
-Per studiare, prova a rifare gli esempi e a rispondere alle domande finali
-senza leggere. La relazione da consegnare è un documento separato.
+La guida presenta la teoria dell'interpolazione applicata alle traiettorie,
+il funzionamento dei metodi e l'interpretazione dei risultati. Comprende
+esempi di calcolo e quesiti di riepilogo. La relazione del progetto è un
+documento separato.
 \tableofcontents
 \clearpage
 
@@ -59,8 +59,8 @@ Le posizioni nascoste sono conservate per confrontarle con le ricostruzioni.
 Non vengono utilizzate per scegliere i coefficienti. Il confronto comprende
 \PixelGapCount{} gap, \HiddenPointCount{} posizioni nascoste e otto algoritmi.
 
-\textbf{Frase da usare all'orale:} «Confronto diversi interpolatori sugli
-stessi dati mancanti, per capire quale ricostruisce meglio la traiettoria».
+L'obiettivo è confrontare gli interpolatori sugli stessi campioni mancanti
+e misurare la precisione della ricostruzione della traiettoria.
 
 \section{Che cosa significa interpolare}
 \textit{Dispense: Interpolazione.pdf, pp.~2--8.}
@@ -80,7 +80,7 @@ $a_0,a_1,a_2$, ma è una funzione quadratica di $x$.
 
 \subsection{Esistenza e unicità del polinomio}
 Con $n+1$ nodi distinti esiste un unico polinomio di grado al più $n$ che
-interpola i dati. Per l'unicità, supponi che $p$ e $q$ siano due soluzioni.
+interpola i dati. Per l'unicità, si considerano due soluzioni $p$ e $q$.
 La differenza $p-q$ avrebbe $n+1$ zeri distinti, pur avendo grado al più $n$.
 Questo è possibile soltanto se $p-q$ è il polinomio nullo.
 L'esistenza si dimostra costruendo le basi di Lagrange.
@@ -156,7 +156,7 @@ La valutazione baricentrica di Lagrange usata qui costa anch'essa $O(m)$
 per punto dopo la costruzione dei pesi. Un sistema denso generico
 di Vandermonde costa invece $O(m^3)$ per trovare i coefficienti.
 
-\subsection{Un esempio da saper rifare}
+\subsection{Esempio di calcolo}
 Per nodi $0,1,3$ e valori $1,2,10$, le prime differenze divise sono
 $1$ e $4$; la seconda è $(4-1)/(3-0)=1$. Quindi
 \[
@@ -259,8 +259,7 @@ si restituisce direttamente il dato. La costruzione è priva di poli reali
 in aritmetica esatta, ma può comunque assumere valori molto grandi dentro
 un intervallo con pochi dati. Nel progetto questo accade sui gap estesi.
 L'algoritmo specifico è un approfondimento rispetto alle dispense.
-Nel codice si chiama \texttt{FloaterHormannInterpolator} di SciPy,
-senza riscriverne la costruzione dei pesi.
+L'implementazione utilizza \texttt{FloaterHormannInterpolator} di SciPy.
 
 \section{Protocollo ed errori: come leggere i risultati}
 Tutti i metodi ricevono gli stessi campioni visibili e ricostruiscono gli
@@ -304,28 +303,28 @@ dell'immagine. Il modulo che esegue la trasformazione è \texttt{src/calibration
 \end{description}
 I test controllano passaggio per i nodi, polinomi noti, condizioni delle
 spline, esclusione dei dati nascosti, trasformazioni geometriche e integrità
-delle clip. Sapere usare una libreria non sostituisce la spiegazione della formula.
+delle clip.
 
 \input{../latex/generated/conclusions.tex}
 
-\section{Esercizi per controllare la comprensione}
+\section{Esempi riepilogativi}
 \begin{enumerate}
 \item \textbf{Otto nodi e 120 valori da ricostruire: qual è il grado massimo?}
 Sette. I 120 valori non entrano nelle condizioni del fit.
 \item \textbf{Retta tra $(0,1)$ e $(2,5)$: quanto vale in $x=0.5$?}
 La pendenza è 2, quindi $s(x)=1+2x$ e $s(0.5)=2$.
-\item \textbf{Nodi $0,2,4$, valori $0,4,16$: costruisci Newton.}
+\item \textbf{Interpolazione di Newton sui nodi $0,2,4$ con valori $0,4,16$.}
 Le prime differenze sono 2 e 6; la seconda è 1. Quindi $p(x)=2x+x(x-2)=x^2$.
 \item \textbf{Con quattro intervalli cubici quante condizioni al bordo servono?}
 Due: ci sono 16 coefficienti e 14 condizioni di interpolazione e raccordo.
 \end{enumerate}
 
-\section{Domande da orale}
+\section{Quesiti riepilogativi}
 \begin{enumerate}
-\item \textbf{Che cosa interpoli?} Due coordinate della traiettoria, come funzioni del tempo.
+\item \textbf{Quali grandezze vengono interpolate?} Due coordinate della traiettoria, come funzioni del tempo.
 \item \textbf{Perché il polinomio è unico?} Due soluzioni darebbero una differenza con più zeri del proprio grado.
 \item \textbf{Perché le tre forme polinomiali coincidono?} Cambia la rappresentazione, non l'interpolante sugli stessi nodi.
-\item \textbf{Perché normalizzi il tempo?} Per limitare gli squilibri di scala delle potenze nella base monomiale.
+\item \textbf{Perché il tempo viene normalizzato?} Per limitare gli squilibri di scala delle potenze nella base monomiale.
 \item \textbf{Più nodi migliorano sempre?} No: il grado e la sensibilità al rumore possono aumentare.
 \item \textbf{Che cosa significa C2?} Funzione, derivata prima e derivata seconda continue nei raccordi.
 \item \textbf{Naturale e vincolata in che cosa differiscono?} La prima annulla le seconde derivate al bordo, la seconda assegna le prime.
@@ -335,11 +334,10 @@ Due: ci sono 16 coefficienti e 14 condizioni di interpolazione e raccordo.
 \item \textbf{Qual è la conclusione generale?} Metodo, supporto e metrica vanno scelti insieme, in base ai dati.
 \end{enumerate}
 
-\textbf{Schema per presentare il lavoro:} parti dal problema dei campioni
-mancanti; spiega i nodi visibili e le famiglie di interpolatori; mostra ADE
-e RMS; usa un esempio S1/S3 e il confronto tra 4, 6 e 8 nodi; chiudi con la scelta
-motivata dei metodi. Il punto non è elencare tutte le tabelle, ma spiegare
-che cosa insegna ogni esperimento.
+\textbf{Sintesi del lavoro.} Il confronto parte dai campioni mancanti e
+dai nodi visibili, descrive le famiglie di interpolatori e misura gli errori
+con ADE e RMS. Il confronto S1/S3 e lo studio con 4, 6 e 8 nodi collegano
+i risultati alla scelta del metodo e del supporto.
 
 \textbf{Riferimenti.} S. Boscarino, \emph{Interpolazione}, 28 aprile 2025;
 \emph{Capitolo1.pdf} per condizionamento ed errori; documentazione NumPy/SciPy;

@@ -89,7 +89,7 @@ def position_results(root, facts, pixel):
         parts.append(table(f"{name} in pixel con otto nodi visibili. Le colonne indicano i frame nascosti.",
                            ["Metodo"] + list(map(str, sizes)),
                            [[LABELS[m]] + [number(p[m, s][field]) for s in sizes] for m in ORDER]))
-    parts += [r"\subsection{Come leggere il confronto fra S1 e S3}",
+    parts += [r"\subsection{Confronto fra S1 e S3}",
               "Con un gap di 24 frame, S1 ha ADE " + number(p["s1", 24]["micro_ade"])
               + " contro " + number(p["s3_natural", 24]["micro_ade"])
               + " di S3 naturale: S1 sbaglia meno in media. Per RMS la situazione si inverte: "
@@ -175,8 +175,8 @@ def conclusions(pixel):
         "Cambiare formula non elimina le oscillazioni. Lo studio con 4, 6 e 8 nodi mostra invece "
         "che ridurre il grado può migliorare nettamente il risultato su dati rumorosi.",
         r"\subsection*{Scelta finale}",
-        r"Per questo progetto sceglierei \textbf{S1 per semplicità e basso errore medio sui gap brevi e medi}, "
-        r"e \textbf{S3 naturale per i gap lunghi o quando si vuole una traiettoria più regolare}. "
+        r"I risultati indicano \textbf{S1 come scelta semplice e con basso errore medio sui gap brevi e medi}, "
+        r"e \textbf{S3 naturale per i gap lunghi o per una traiettoria più regolare}. "
         "La scelta deve considerare sia ADE sia RMS: la prima descrive l'errore medio, "
         "la seconda mette maggiormente in evidenza gli scarti grandi.",
     ])

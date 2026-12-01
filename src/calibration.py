@@ -1,8 +1,8 @@
-"""Self-contained road-plane geometry: normalized DLT, WGS84 and projection.
+"""Road-plane geometry: normalized DLT, WGS84 and projection.
 
 Coordinates in the local plane are always [East, North] in metres. Image
 coordinates stored in calibration documents are normalized by frame size.
-The implementation uses NumPy linear algebra and SciPy's convex hull only.
+The implementation uses NumPy linear algebra and SciPy's convex hull.
 """
 
 from itertools import combinations
@@ -143,10 +143,10 @@ def fit_plane(image, ground, threshold=1.0):
 
 def source_identity(source):
     path = Path(source).expanduser().resolve()
-    # Real files are content-bound, so a relocated copy remains identifiable.
+    # File contents identify a source independently of its path.
     if path.is_file():
         return {"kind": "sha256", "value": sha256_file(path)}
-    # Useful for explicitly synthetic fixtures; this does not validate a real video.
+    # Test fixtures without an existing video use a path-based identity.
     return {"kind": "synthetic-path", "value": str(path)}
 
 
@@ -176,7 +176,7 @@ def create_document(image_pixels, world_points, width, height, *, camera_id, sou
 
 
 class RoadPlane:
-    """Validated project-native calibration; no external backend or GUI."""
+    """Road-plane calibration with domain and metadata validation."""
 
     def __init__(self, document):
         self.document = document

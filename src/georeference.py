@@ -1,4 +1,4 @@
-"""Project-native road calibration and explicit East/North coordinates."""
+"""Road-plane calibrations and East/North coordinate projection."""
 
 from pathlib import Path
 
