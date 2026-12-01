@@ -9,10 +9,8 @@ METHODS = {
     "s3_clamped": {"label": "S3 vincolata", "bgr": (40, 225, 255), "scope": "course"},
     "s2": {"label": "S2 (estensione)", "bgr": (160, 160, 160), "scope": "extension"},
     "rational_fh": {"label": "Razionale FH (est.)", "bgr": (175, 195, 20), "scope": "introduced_family_extended_algorithm"},
-    "s3_periodic": {"label": "S3 periodica", "bgr": (220, 180, 110), "scope": "course_periodic_data"},
-    "trigonometric": {"label": "Trigonometrica", "bgr": (220, 220, 140), "scope": "introduced_family_periodic_data"},
 }
-VIDEO_METHODS = tuple(name for name in METHODS if name not in {"s3_periodic", "trigonometric"})
+VIDEO_METHODS = tuple(METHODS)
 POLYNOMIAL_METHODS = ("vandermonde", "lagrange", "newton")
 REFERENCE_BGR = (0, 0, 255)
 

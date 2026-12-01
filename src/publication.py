@@ -117,12 +117,8 @@ def complementary_experiments(root):
         rows.append([str(count)] + [number(next(r["micro_ade"] for r in support if r["method"] == m
                          and int(r["gap_size"]) == 24 and int(r["support_nodes"]) == count))
                          for m in ("s1", "newton", "s3_natural")])
-    runge = read_csv(folder / "chebyshev_runge.csv")
-    errors = {r["distribution"]: r["max_error"] for r in runge if r["degree"] == "32"}
-    periodic = read_csv(folder / "periodic.csv")
-    labels = {"s1": "S1", "s3_natural": "S3 naturale", "s3_periodic": "S3 periodica", "trigonometric": "Trigonometrica"}
     return "\n\n".join([
-        r"\section{Esperimenti complementari}", r"\subsection{Quanti nodi conviene usare?}",
+        r"\section{Effetto del numero di nodi}",
         "Il confronto viene ripetuto con 4, 6 e 8 osservazioni visibili, mantenendo gli stessi campioni nascosti. "
         "Per i polinomi il grado massimo passa rispettivamente da 3 a 5 e 7.",
         table("ADE in pixel sugli stessi gap di 24 frame, variando il numero di nodi.",
@@ -131,28 +127,6 @@ def complementary_experiments(root):
         "ricostruire meglio la parte mancante. S1 non cambia, perché nel gap usa soltanto le due "
         "osservazioni che lo delimitano. Con quattro nodi Newton è competitivo: il risultato negativo "
         "dei polinomi con otto nodi non vale per ogni scelta del supporto.",
-        r"\subsection{Funzione di Runge e nodi di Chebyshev}",
-        r"Si interpola $f(x)=1/(1+25x^2)$ su $[-1,1]$, usando prima nodi equispaziati e poi "
-        r"le radici di Chebyshev $x_j=\cos((2j+1)\pi/(2(n+1)))$, con $j=0,\ldots,n$.",
-        r"Il codice genera i nodi con \texttt{chebpts1} di NumPy e valuta il polinomio "
-        r"in forma baricentrica con SciPy. \texttt{grid} è la griglia su $[-1,1]$ e \texttt{n} il grado.",
-        r"\methodcode{4}{chebyshev}",
-        "A grado 32, l'errore massimo sulla griglia di controllo vale circa "
-        + number(errors["equispaced"], 2) + " sui nodi equispaziati e " + number(errors["chebyshev_roots"], 6)
-        + " sui nodi di Chebyshev. La distribuzione dei nodi può quindi contare più dell'aumento del grado. "
-        "Nel video, invece, i tempi sono fissati dai frame: questo esperimento serve a capire il fenomeno, non a spostare i dati delle auto.",
-        r"\begin{figure}[htbp]\centering\includegraphics[width=.95\linewidth]{chebyshev_runge.png}",
-        r"\caption{Con nodi equispaziati aumentare il grado può produrre oscillazioni; i nodi di Chebyshev le riducono.}\end{figure}",
-        r"\subsection{Dati periodici}",
-        r"Un ultimo test usa la traiettoria chiusa "
-        r"$P(t)=(12\cos(2\pi t/T)+1.5\cos(4\pi t/T),8\sin(2\pi t/T))$, con $T=6$ s. "
-        r"Si nascondono otto campioni e si confrontano spline e interpolazione trigonometrica.",
-        table("Esempio periodico: ADE sui primi otto campioni nascosti, in unità del segnale sintetico.",
-              ["Metodo", "ADE"], [[labels[r["method"]], r"\num{" + f"{float(r['ade']):.4g}" + "}"]
-              for r in periodic if r["gap_start"] == "4"]),
-        "La trigonometrica riproduce quasi esattamente questo segnale perché contiene proprio le armoniche "
-        "della base scelta. La spline periodica impone invece una chiusura regolare. Il test mostra che "
-        "il metodo deve essere adatto al tipo di dati: la periodicità non viene imposta ai passaggi stradali.",
         r"\FloatBarrier",
     ])
 
@@ -200,9 +174,6 @@ def conclusions(pixel):
         "Vandermonde, Lagrange e Newton sono formulazioni diverse dello stesso polinomio interpolante. "
         "Cambiare formula non elimina le oscillazioni. Lo studio con 4, 6 e 8 nodi mostra invece "
         "che ridurre il grado può migliorare nettamente il risultato su dati rumorosi.",
-        r"\subsection*{Che cosa insegnano gli esperimenti sintetici}",
-        "Runge e Chebyshev mostrano il ruolo della distribuzione dei nodi; il test periodico mostra "
-        "il vantaggio di una base adatta al segnale. Non esiste quindi una sola scelta migliore in ogni situazione.",
         r"\subsection*{Scelta finale}",
         r"Per questo progetto sceglierei \textbf{S1 per semplicità e basso errore medio sui gap brevi e medi}, "
         r"e \textbf{S3 naturale per i gap lunghi o quando si vuole una traiettoria più regolare}. "

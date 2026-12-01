@@ -14,7 +14,8 @@ polinomiali producono praticamente la stessa curva.
 python reports/latex/build_report.py
 ```
 
-Il comando aggiorna `relazione_progetto.pdf` nella radice e lo ZIP dei sorgenti.
+Il comando aggiorna `relazione_progetto.pdf` nella radice e prepara i sorgenti.
 Tectonic o pdfLaTeX sono necessari soltanto per compilare il PDF.
-Lo ZIP contiene `generated/`, `figures/` e `snippets/` ed è autonomo per Overleaf.
+Le cartelle `generated/`, `figures/` e `snippets/`, insieme al file `.tex`,
+costituiscono i sorgenti autonomi da caricare anche su Overleaf. Non vengono creati archivi.
 `--output-directory` consente una compilazione separata.

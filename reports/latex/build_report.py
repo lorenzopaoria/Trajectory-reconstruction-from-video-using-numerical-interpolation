@@ -1,4 +1,4 @@
-"""Prepare the report figures, compile locally, and package portable LaTeX sources."""
+"""Prepare portable LaTeX sources and compile the report without creating archives."""
 
 import argparse
 import hashlib
@@ -8,13 +8,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import zipfile
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 ASSETS = {
     "course_comparison.png": "reports/generated/course/course_comparison.png",
-    "chebyshev_runge.png": "reports/generated/course/experiments/chebyshev_runge.png",
     "clip_rene.jpg": None,
     "calibration_coverage.png": "reports/generated/ground/calibration_coverage.png",
 }
@@ -73,19 +71,8 @@ def main():
         root_pdf = output / "relazione_progetto.pdf" if args.output_directory else PROJECT / "relazione_progetto.pdf"
         if not args.output_directory:
             shutil.copy2(output / "relazione_progetto.pdf", root_pdf)
-    archive = output / "relazione_progetto_sorgenti.zip"
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-        for name in ("relazione_progetto.tex", "README.md", "figure_sources.json"):
-            bundle.write(output / name, name)
-        for name in ASSETS:
-            bundle.write(figures / name, "figures/" + name)
-        for name in ("numbers.tex", "results.tex", "experiments.tex", "metric_results.tex", "conclusions.tex", "snapshot.json"):
-            bundle.write(output / "generated" / name, "generated/" + name)
-        for path in sorted((output / "snippets").glob("*")):
-            if path.suffix in (".py", ".md"):
-                bundle.write(path, "snippets/" + path.name)
     print(f"LaTeX: {output / 'relazione_progetto.tex'}")
-    print(f"Sources: {archive}")
+    print(f"Sources directory: {output}")
     if not args.prepare_only:
         print(f"PDF: {root_pdf}")
 

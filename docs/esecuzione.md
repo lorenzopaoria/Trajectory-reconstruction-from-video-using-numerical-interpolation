@@ -12,7 +12,7 @@ python -m unittest discover -s tests -v
 python -m src.reproduce_saved
 ```
 
-Il comando rigenera le posizioni in pixel e metri e gli esperimenti sintetici in
+Il comando rigenera le posizioni in pixel e metri e lo studio sui supporti in
 `reports/reproduced/`. Verifica numericamente ADE, RMS, copertura e conteggi
 contro i CSV inclusi: tolleranza relativa 1e-8, assoluta 1e-9. Non riesegue
 YOLO, non modifica le maschere ufficiali e non sovrascrive i risultati di
@@ -76,7 +76,7 @@ python3 reports/latex/build_report.py --output-directory reports/generated/latex
 
 La compilazione ora genera anche conteggi e tabelle dai CSV con
 `src.publication`: non lascia numeri del vecchio run accanto a figure nuove.
-`reports/latex/generated/` è incluso nello ZIP per Overleaf. Il PDF ufficiale
+`reports/latex/generated/` fa parte dei sorgenti da caricare anche su Overleaf. Il PDF ufficiale
 è `relazione_progetto.pdf` nella radice.
 
 ## Calibrazione e confronto in metri
@@ -117,7 +117,7 @@ Il confronto sulle due calibrazioni già pubblicate è disponibile nel
 | `data/urbantracker/local_calibration/` | Copie di esecuzione: geometria invariata, schema del progetto e SHA-256 del video |
 | `data/urbantracker/georeferenced/` | Coordinate metriche/geografiche, validità e griglia calibrata |
 | `data/urbantracker/results/ground/` | Confronto metrico e baseline in pixel sugli stessi casi validi |
-| `reports/generated/course/` | Grafici, esperimenti sintetici e dodici clip |
+| `reports/generated/course/` | Grafici, confronto tra 4/6/8 nodi e dodici clip |
 | `reports/latex/` | Relazione sintetica, PDF e pacchetto autonomo |
 
 La fonte dei video è [Urban Tracker](https://www.jpjodoin.com/urbantracker/dataset.html): Jodoin, Bilodeau e Saunier, WACV 2014.

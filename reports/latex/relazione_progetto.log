@@ -614,7 +614,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 
 ]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 9
-5.
+4.
  (t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -623,7 +623,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 130.
+nput line 128.
  (snippets/vandermonde.py
 consecutive:
 ) [2] (snippets/lagrange.py
@@ -640,35 +640,27 @@ consecutive:
 consecutive:
 ) (snippets/rational_fh.py
 consecutive:
-) [4] (snippets/s3_periodic.py
-consecutive:
-) (snippets/trigonometric.py
-consecutive:
-) [5]
+) [4]
 File: figures//clip_rene.jpg Graphic file (type bmp)
 <figures//clip_rene.jpg>
- (generated/results.tex [6]
+ [5] (generated/results.tex
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <10> on input line 21.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <7> on input line 21.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <5> on input line 21.
+ [6]
 File: figures//course_comparison.png Graphic file (type bmp)
 <figures//course_comparison.png>
- [7]) (generated/experiments.tex
-(snippets/chebyshev.py
-consecutive:
-)
-File: figures//chebyshev_runge.png Graphic file (type bmp)
-<figures//chebyshev_runge.png>
- [8]) (generated/metric_results.tex [9]
+) (generated/experiments.tex)
+(generated/metric_results.tex [7]
 File: figures//calibration_coverage.png Graphic file (type bmp)
 <figures//calibration_coverage.png>
-) (generated/conclusions.tex [10
+) (generated/conclusions.tex [8
 
-])
-[11
+]) [9
 
-] (relazione_progetto.aux) )
-Output written on relazione_progetto.xdv (11 pages, 91608 bytes).
+]
+(relazione_progetto.aux) )
+Output written on relazione_progetto.xdv (9 pages, 71676 bytes).

@@ -71,8 +71,8 @@ come deve essere la curva fra essi: occorre scegliere una famiglia di funzioni.
 
 Nell'\textbf{interpolazione polinomiale} si cercano polinomi di grado al più
 $n$. Nelle \textbf{spline} si usano polinomi su intervalli diversi, raccordati
-con una certa regolarità. Nell'\textbf{interpolazione trigonometrica} si
-usano seni e coseni, adatti a segnali periodici.
+con una certa regolarità. L'\textbf{interpolazione razionale} usa invece
+un rapporto fra polinomi.
 
 Un problema può essere lineare nei coefficienti senza rappresentare una
 retta. Per esempio $p(x)=a_0+a_1x+a_2x^2$ è lineare rispetto alle incognite
@@ -202,36 +202,6 @@ Non basta aumentare $n$ per rendere piccolo il resto: anche la derivata
 di ordine $n+1$ e il prodotto nodale cambiano. Nei video la formula serve
 a interpretare il comportamento, mentre gli errori sono misurati sui punti nascosti.
 
-\section{Runge e Chebyshev: perché contano i nodi}
-\textit{Dispense: pp.~16--17 e 28--32.}
-
-Il test usa $f(x)=1/(1+25x^2)$ su $[-1,1]$. Con nodi equispaziati,
-aumentare il grado può generare forti oscillazioni vicino agli estremi.
-Questo è il fenomeno di Runge.
-
-I polinomi di Chebyshev sono
-\[
- T_k(x)=\cos(k\arccos x),\quad T_0=1,\quad T_1=x,\quad
- T_{k+1}=2xT_k-T_{k-1}.
-\]
-Per interpolare con grado al più $n$ si usano gli $n+1$ zeri di $T_{n+1}$:
-\[
- x_j=\cos\frac{(2j+1)\pi}{2(n+1)},\qquad j=0,\ldots,n.
-\]
-I nodi si addensano agli estremi e riducono le oscillazioni. Per portarli
-in $[a,b]$ si usa $t_j=(a+b)/2+(b-a)x_j/2$.
-Nel codice le radici sono generate da \texttt{chebpts1(n+1)} di NumPy;
-il polinomio del test è valutato con \texttt{BarycentricInterpolator}.
-
-A grado 32 il test dà un errore massimo campionato di circa 5058,96 sui
-nodi equispaziati e 0,001402 sulle radici di Chebyshev. La distribuzione
-dei nodi può quindi contare più dell'aumento del grado.
-
-Chebyshev è una \emph{scelta dei nodi}, non una nuova formula per lo stesso
-insieme di tempi. I frame del video sono già fissati: non si inventano
-nuove osservazioni per spostarli su questi nodi.
-\begin{center}\includegraphics[width=.95\linewidth]{../latex/figures/chebyshev_runge.png}\end{center}
-
 \section{Spline: una curva costruita a tratti}
 \textit{Dispense: pp.~35--41.}
 
@@ -265,7 +235,6 @@ Totale: $4n-2$. Mancano due condizioni.
 \begin{itemize}
 \item Naturale: $s''(a)=s''(b)=0$.
 \item Vincolata: si assegnano $s'(a)$ e $s'(b)$.
-\item Periodica: valori estremi compatibili e uguaglianza delle prime due derivate.
 \end{itemize}
 Nel progetto la vincolata stima le pendenze con tre osservazioni visibili
 per lato. Naturale e vincolata sono implementate con \texttt{CubicSpline}.
@@ -280,8 +249,7 @@ Per la naturale si aggiungono $M_0=M_n=0$. La struttura tridiagonale
 permette una soluzione efficiente. Una maggiore regolarità non garantisce
 però un minore errore: la curvatura stimata può risentire del rumore.
 
-\section{Razionale e interpolazione periodica}
-\subsection{Floater--Hormann}
+\section{Interpolazione razionale Floater--Hormann}
 La forma è
 \[
  r(x)=\frac{\sum_i w_i y_i/(x-x_i)}{\sum_i w_i/(x-x_i)},\qquad r(x_i)=y_i.
@@ -293,22 +261,6 @@ un intervallo con pochi dati. Nel progetto questo accade sui gap estesi.
 L'algoritmo specifico è un approfondimento rispetto alle dispense.
 Nel codice si chiama \texttt{FloaterHormannInterpolator} di SciPy,
 senza riscriverne la costruzione dei pesi.
-
-\subsection{Trigonometrica e S3 periodica}
-Con periodo noto $T$, la base trigonometrica contiene seni e coseni di
-frequenze multiple di $2\pi/T$. Per $N=2M+1$ osservazioni si usa
-\[
- p(t)=a_0+\sum_{k=1}^M\left[a_k\cos\left(\frac{2\pi kt}{T}\right)
- +b_k\sin\left(\frac{2\pi kt}{T}\right)\right].
-\]
-Per $N=2M$ la convenzione del codice aggiunge il solo coseno dell'ultima
-armonica alle frequenze fino a $M-1$. L'estremo finale duplicato viene
-escluso. I coefficienti si trovano risolvendo il sistema sui tempi osservati.
-
-La spline periodica raccorda invece le prime due derivate agli estremi.
-Nel test sintetico il segnale appartiene alla base trigonometrica scelta:
-la sua ricostruzione quasi esatta è quindi attesa. La periodicità non viene
-imposta alle traiettorie stradali.
 
 \section{Protocollo ed errori: come leggere i risultati}
 Tutti i metodi ricevono gli stessi campioni visibili e ricostruiscono gli
@@ -346,7 +298,7 @@ dell'immagine. Il modulo che esegue la trasformazione è \texttt{src/calibration
 \item[\texttt{src/interpolation.py}] Formule degli interpolatori, normalizzazione e valutazione.
 \item[\texttt{src/gaps.py}] Scelta riproducibile dei campioni nascosti e visibili.
 \item[\texttt{src/benchmark.py}] Fit, ricostruzione delle posizioni, ADE e RMS.
-\item[\texttt{src/course\_experiments.py}] Runge, periodicità e confronto tra 4/6/8 nodi.
+\item[\texttt{src/course\_experiments.py}] Confronto tra 4/6/8 nodi sugli stessi gap video.
 \item[\texttt{src/metric\_benchmark.py}] Confronto delle posizioni nel piano stradale.
 \item[\texttt{src/reproduce\_saved.py}] Ripete i calcoli e confronta i risultati con i CSV allegati.
 \end{description}
@@ -366,8 +318,6 @@ La pendenza è 2, quindi $s(x)=1+2x$ e $s(0.5)=2$.
 Le prime differenze sono 2 e 6; la seconda è 1. Quindi $p(x)=2x+x(x-2)=x^2$.
 \item \textbf{Con quattro intervalli cubici quante condizioni al bordo servono?}
 Due: ci sono 16 coefficienti e 14 condizioni di interpolazione e raccordo.
-\item \textbf{Quali sono le tre radici di Chebyshev per un polinomio di grado due?}
-Sono $-\sqrt3/2$, $0$ e $\sqrt3/2$, cioè gli zeri di $T_3$.
 \end{enumerate}
 
 \section{Domande da orale}
@@ -377,7 +327,6 @@ Sono $-\sqrt3/2$, $0$ e $\sqrt3/2$, cioè gli zeri di $T_3$.
 \item \textbf{Perché le tre forme polinomiali coincidono?} Cambia la rappresentazione, non l'interpolante sugli stessi nodi.
 \item \textbf{Perché normalizzi il tempo?} Per limitare gli squilibri di scala delle potenze nella base monomiale.
 \item \textbf{Più nodi migliorano sempre?} No: il grado e la sensibilità al rumore possono aumentare.
-\item \textbf{Chebyshev è un algoritmo diverso?} È una distribuzione dei nodi; qui è studiata su una funzione nota.
 \item \textbf{Che cosa significa C2?} Funzione, derivata prima e derivata seconda continue nei raccordi.
 \item \textbf{Naturale e vincolata in che cosa differiscono?} La prima annulla le seconde derivate al bordo, la seconda assegna le prime.
 \item \textbf{Perché S1 può vincere?} La retta evita oscillazioni e si adatta bene a tratti quasi lineari.
@@ -388,7 +337,7 @@ Sono $-\sqrt3/2$, $0$ e $\sqrt3/2$, cioè gli zeri di $T_3$.
 
 \textbf{Schema per presentare il lavoro:} parti dal problema dei campioni
 mancanti; spiega i nodi visibili e le famiglie di interpolatori; mostra ADE
-e RMS; usa un esempio S1/S3 e il grafico di Runge; chiudi con la scelta
+e RMS; usa un esempio S1/S3 e il confronto tra 4, 6 e 8 nodi; chiudi con la scelta
 motivata dei metodi. Il punto non è elencare tutte le tabelle, ma spiegare
 che cosa insegna ogni esperimento.
 

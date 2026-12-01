@@ -66,9 +66,8 @@ René-Lévesque & \num{8501} & 4 min 44 s & \ReneObservationCount\\
 \bottomrule\end{tabular}
 \end{table}
 
-Il lavoro comprende il confronto sui video, uno studio sul numero di nodi,
-gli esperimenti di Runge/Chebyshev e periodicità, e un confronto aggiuntivo
-in metri sul piano stradale.
+Il lavoro comprende il confronto sui video, uno studio sul numero di nodi
+e un confronto aggiuntivo in metri sul piano stradale.
 
 \section{Metodi di interpolazione}
 La teoria segue le dispense di interpolazione del corso~\cite{dispense}.
@@ -99,7 +98,6 @@ Nei frammenti, \texttt{x} e \texttt{xq} sono i tempi normalizzati:
 \begin{lstlisting}
 import numpy as np
 from numpy.polynomial import Polynomial
-from numpy.polynomial.chebyshev import chebpts1
 from scipy.interpolate import (
     BarycentricInterpolator, KroghInterpolator,
     FloaterHormannInterpolator, CubicSpline, make_interp_spline,
@@ -246,27 +244,6 @@ precedenti: può avere una forma simile, ma rimane una funzione diversa.
 La scrittura baricentrica è simile a quella di Lagrange, ma i pesi
 di Floater--Hormann sono diversi.
 \methodcode{3}{rational_fh}
-
-\subsection{Metodi per dati periodici}
-La \textbf{spline S3 periodica} raccorda valori, derivate prime e seconde
-agli estremi di un periodo. I valori ai due estremi sono uguali.
-\methodcode{3}{s3_periodic}
-
-L'\textbf{interpolazione trigonometrica} usa
-invece una somma di seni e coseni:
-\[
- p(t)=a_0+\sum_{k=1}^M\left[a_k\cos\!\left(\frac{2\pi kt}{T}\right)
- +b_k\sin\!\left(\frac{2\pi kt}{T}\right)\right].
-\]
-Questi due metodi sono studiati su un segnale sintetico periodico, non
-sui passaggi delle automobili. Il codice trigonometrico usa direttamente
-\texttt{t} e \texttt{tq}, con periodo \texttt{T} e origine \texttt{t0},
-anziché i tempi normalizzati. L'estremo finale duplicato viene escluso;
-nel caso pari si usa il solo coseno dell'ultima armonica.
-Si mantiene la costruzione della matrice seno/coseno, risolta con
-\texttt{numpy.linalg.solve}: una FFT su una griglia completa non
-sostituisce questo calcolo sui tempi osservati con campioni mancanti.
-\methodcode{3}{trigonometric}
 
 \section{Come si svolge il confronto}
 Ogni gap contiene 3, 6, 12, 24, 48, 72, 120 oppure 240 frame nascosti.

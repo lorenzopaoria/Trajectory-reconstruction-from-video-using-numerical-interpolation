@@ -1,10 +1,9 @@
-"""Create a selected, checksummed academic submission without deleting originals."""
+"""Create a selected academic submission directory, without creating archives."""
 
 import argparse
 import csv
 from pathlib import Path
 import shutil
-import zipfile
 
 from .common import read_json, sha256_file, write_json
 from .publication import collect
@@ -38,9 +37,9 @@ def build(destination):
     index_path = destination / "docs/indice_progetto.md"
     index_path.write_text(index_path.read_text().replace(
         "../reports/latex/relazione_progetto.tex",
-        "../sorgenti_relazione/relazione_progetto_sorgenti.zip"))
+        "../sorgenti_relazione/relazione_progetto.tex"))
     for name in ("course_comparison.png", "metric_comparison.png", "calibration_coverage.png",
-                  "chebyshev_runge.png", "periodic.png", "multimethod_interpolation_clip.jpg"):
+                  "multimethod_interpolation_clip.jpg"):
         copy(Path("docs/assets") / name)
     copy("docs/requirements.txt")
     base = Path("data/urbantracker")
@@ -108,7 +107,15 @@ def build(destination):
         copy(relative)
     sources = destination / "sorgenti_relazione"
     sources.mkdir()
-    shutil.copy2(ROOT / "reports/latex/relazione_progetto_sorgenti.zip", sources / "relazione_progetto_sorgenti.zip")
+    report = ROOT / "reports/latex"
+    for name in ("relazione_progetto.tex", "README.md", "figure_sources.json"):
+        shutil.copy2(report / name, sources / name)
+    for folder in ("generated", "figures", "snippets"):
+        for source in sorted((report / folder).iterdir()):
+            if source.is_file() and source.suffix in (".tex", ".json", ".png", ".jpg", ".py", ".md"):
+                target = sources / folder / source.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
     (destination / "README.md").write_text(f"""# Consegna — Ricostruzione di traiettorie mediante interpolazione
 
 Lorenzo Maria Alberto Paoria — Matricola 1000016111  
@@ -120,7 +127,7 @@ Analisi Numerica — Prof. Sebastiano Boscarino
 2. `video/README.md`: due clip, una per scena (delle dodici verificate nel run completo).
 3. `docs/`: metodi, tabelle e spiegazioni operative.
 4. `src/` e `tests/`: implementazione e verifiche.
-5. `sorgenti_relazione/`: ZIP autonomo per Overleaf.
+5. `sorgenti_relazione/`: sorgenti LaTeX, figure e codici, anche per Overleaf.
 6. `reports/latex/snippets/`: codici Python essenziali mostrati per ogni metodo.
 
 ## Risultati inclusi
@@ -153,8 +160,9 @@ Le dipendenze YOLO/PyTorch servono solo per rifare il tracking, non per questa v
 
 Non sono inclusi ambiente virtuale, cache, modelli, video originali, log,
 grandi predizioni rigenerabili o `studio.pdf` (dispensa personale).
-Le proiezioni contengono tutte e sole le righe valide, senza alterare i numeri:
-gli hash originali e quelli di esportazione sono in `SUBMISSION.json`.
+Le proiezioni contengono tutte e sole le righe valide, senza alterare i numeri.
+Gli hash originali e quelli di esportazione sono nei file `projection.json`
+delle due sequenze in `data/urbantracker/georeferenced/`.
 L'assenza di una riga significa proiezione invalida, non un valore da interpolare.
 I percorsi assoluti rimasti in vecchi metadati descrivono la provenienza e
 non sono usati per aprire video durante la riproduzione numerica.
@@ -168,19 +176,12 @@ Calibrazione e proiezione sono implementate nel modulo autonomo `src/calibration
 """)
     checksums = {str(p.relative_to(destination)): sha256_file(p)
                  for p in sorted(destination.rglob("*")) if p.is_file()}
-    write_json(destination / "SUBMISSION.json", {"generated_by": "src.build_submission", "facts": facts,
-               "projection_exports": compaction, "included_clips": [c["filename"] for c in selected], "sha256": checksums})
-    archive = destination.with_suffix(".zip")
-    if archive.exists():
-        raise FileExistsError(f"Not overwriting {archive}")
-    temporary_archive = archive.with_name(archive.name + ".part")
-    with zipfile.ZipFile(temporary_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
-        for p in sorted(destination.rglob("*")):
-            if p.is_file():
-                bundle.write(p, destination.name + "/" + str(p.relative_to(destination)))
-    temporary_archive.replace(archive)
-    print(f"Submission: {destination}; ZIP {archive.stat().st_size / 1024**2:.1f} MiB")
-    return destination, archive
+    # Keep the verification ledger in the work directory, not in the delivery.
+    write_json(ROOT / "reports/generated/submission_files.json", {
+        "generated_by": "src.build_submission", "directory": str(destination), "facts": facts,
+        "projection_exports": compaction, "included_clips": [c["filename"] for c in selected], "sha256": checksums})
+    print(f"Submission directory: {destination}; {len(checksums)} files; no archive created")
+    return destination
 
 
 def main():

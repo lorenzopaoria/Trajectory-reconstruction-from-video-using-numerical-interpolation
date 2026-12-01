@@ -14,10 +14,8 @@ osservazioni prima e quattro dopo il gap.
 | Lagrange | 10–12 | Valutazione baricentrica SciPy dello stesso polinomio |
 | Resto e convergenza | 13–17 | Interpretazione dell'errore |
 | Newton, differenze divise, Horner | 18–27 | KroghInterpolator sui nodi distinti |
-| Chebyshev | 28–32 | Test sulla funzione di Runge |
 | S1 e S3 | 35–41 | Interpolazione a tratti e condizioni al bordo |
-| Periodicità | 40 | Spline periodica su un segnale chiuso |
-| Famiglie trigonometrica e razionale | 4–6 | Test periodico e approfondimento FH |
+| Famiglia razionale | 4 | Approfondimento Floater–Hormann |
 
 Vandermonde, Lagrange e Newton sono tre formulazioni dello stesso polinomio.
 Con gli stessi n+1 nodi distinti e gli stessi valori esiste un unico polinomio
@@ -38,19 +36,12 @@ Floater–Hormann è un approfondimento della famiglia razionale.
 - Floater–Hormann: `scipy.interpolate.FloaterHormannInterpolator`, `d=3`.
 - S1/S2: `make_interp_spline`, rispettivamente con `k=1` e `k=2`;
   per S2 si conserva la derivata seconda iniziale nulla.
-- S3: `CubicSpline` con condizioni naturale, vincolata o periodica.
-- Chebyshev: `numpy.polynomial.chebyshev.chebpts1(n+1)`.
-- Trigonometrica: matrice seno/coseno e `numpy.linalg.solve`, adatti ai tempi incompleti.
+- S3: `CubicSpline` con condizioni naturale o vincolata.
 
 ## Esperimenti
 
 1. **Video:** stessi campioni nascosti e stessi otto nodi per tutti i metodi.
 2. **Supporti:** 4/6/8 nodi sugli stessi gap; grado massimo dei polinomi 3/5/7.
-3. **Runge:** confronto tra nodi equispaziati e radici di Chebyshev sulla
-   funzione 1/(1+25x²), nell'intervallo [-1,1].
-4. **Periodicità:** traiettoria sintetica di periodo 6 s, con otto campioni nascosti.
-5. **Metri:** stessi algoritmi dopo la trasformazione nel piano stradale.
+3. **Metri:** stessi algoritmi dopo la trasformazione nel piano stradale.
 
-Chebyshev è una scelta dei nodi, non un quarto polinomio sugli stessi tempi.
-Per la trigonometrica si risolve il sistema sui tempi osservati, escludendo
-l'estremo finale duplicato. I tempi del video non vengono modificati.
+I tempi del video non vengono modificati.

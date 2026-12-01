@@ -54,32 +54,6 @@ class CourseMethodsTests(unittest.TestCase):
         q = np.linspace(10, 20, 21)
         np.testing.assert_allclose(model.predict(q), (q - 10) ** 3, atol=1e-8)
 
-    def test_periodic_spline_closes_value_velocity_and_acceleration(self):
-        t = np.linspace(0, 6, 17)
-        y = np.sin(2 * np.pi * t / 6)
-        y[-1] = y[0]
-        model = Interpolator("s3_periodic", period=6).fit(t, y)
-        for order in range(3):
-            endpoints = model.predict(np.array([0.0, 6.0]), order=order)
-            self.assertAlmostEqual(endpoints[0], endpoints[1], places=10)
-        with self.assertRaises(ValueError):
-            Interpolator("s3_periodic").fit([0, 1, 2], [0, 1, 3])
-
-    def test_trigonometric_odd_even_and_missing_samples(self):
-        period, origin = 3.7, 10.0
-        for count in (8, 9):
-            full = origin + period * np.arange(count + 2) / (count + 2)
-            t = np.delete(full, [3, 4])
-            f = lambda s: 2 + np.sin(2 * np.pi * (s - origin) / period) + 0.3 * np.cos(4 * np.pi * (s - origin) / period)
-            q = np.linspace(t[0], t[-1], 31)
-            model = Interpolator("trigonometric", period=period, origin=origin).fit(t, f(t))
-            np.testing.assert_allclose(model.predict(q), f(q), atol=1e-9)
-            derivative = ((2 * np.pi / period) * np.cos(2 * np.pi * (q - origin) / period)
-                          - (1.2 * np.pi / period) * np.sin(4 * np.pi * (q - origin) / period))
-            np.testing.assert_allclose(model.derivative(q), derivative, atol=1e-8)
-        with self.assertRaises(ValueError):
-            Interpolator("trigonometric", period=2).fit([0, 1, 2], [0, 1, 0])
-
     def test_rational_reproduces_cubic_values_including_at_nodes(self):
         t = np.array([0.0, 0.1, 0.2, 0.3, 1.1, 1.2, 1.3, 1.4])
         model = Interpolator("rational_fh").fit(t, t ** 3 - 2 * t + 1)

@@ -5,11 +5,6 @@
     "sha256": "b22e5568c4b7d3d095f135d7466486ae69ff07e2a131afbad0890c8fbc1f8a03"
   },
   {
-    "file": "figures/chebyshev_runge.png",
-    "source": "reports/generated/course/experiments/chebyshev_runge.png",
-    "sha256": "42acf4bcd38c48d5090fcadca82cab6b216c3fe071fc1c62f97663575dedfe14"
-  },
-  {
     "file": "figures/clip_rene.jpg",
     "source": "reports/generated/course/clips/urban_rene_car1142_f00611.jpg",
     "sha256": "45b1e2a782fd112aedf66917d6e57f14d59873e75a36a41be6b59c149d19be6e"

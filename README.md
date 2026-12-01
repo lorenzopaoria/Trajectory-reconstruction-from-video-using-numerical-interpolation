@@ -34,7 +34,6 @@ Lagrange è calcolato con `BarycentricInterpolator` di SciPy, preferito alla
 funzione `lagrange` per la maggiore stabilità della valutazione baricentrica.
 Newton usa `KroghInterpolator`, Floater–Hormann la classe SciPy ufficiale;
 anche le spline usano le funzioni di libreria con i vincoli dichiarati.
-Runge/Chebyshev e il test periodico spiegano il ruolo dei nodi e della base scelta.
 
 ![Confronto degli interpolatori](docs/assets/course_comparison.png)
 

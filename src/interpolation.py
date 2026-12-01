@@ -8,45 +8,9 @@ from scipy.interpolate import (
 )
 
 
-class TrigonometricPolynomial:
-    """Real Fourier interpolation system for complete or incomplete periodic grids."""
-
-    def __init__(self, times, values, period, origin):
-        if period is None or not np.isfinite(period) or period <= 0 or not np.isfinite(origin):
-            raise ValueError("A known positive period is required")
-        self.omega, self.origin = 2 * np.pi / period, origin
-        phases = np.sort(np.mod((times - origin) / period, 1.0))
-        if np.any(np.diff(np.r_[phases, phases[0] + 1]) < 1e-12):
-            raise ValueError("Duplicate periodic node: do not include both period endpoints")
-        count = len(times)
-        self.terms = [("constant", 0)]
-        for k in range(1, (count - 1) // 2 + 1):
-            self.terms.extend([("cos", k), ("sin", k)])
-        if count % 2 == 0:
-            self.terms.append(("cos", count // 2))
-        matrix = self.design(times)
-        self.condition = float(np.linalg.cond(matrix))
-        self.coefficients = np.linalg.solve(matrix, values)
-
-    def design(self, times, order=0):
-        columns = []
-        for kind, frequency in self.terms:
-            if kind == "constant":
-                columns.append(np.ones_like(times) if order == 0 else np.zeros_like(times))
-            else:
-                angle = frequency * self.omega * (times - self.origin) + order * np.pi / 2
-                function = np.cos if kind == "cos" else np.sin
-                columns.append((frequency * self.omega) ** order * function(angle))
-        return np.stack(columns, axis=-1)
-
-    def __call__(self, times, nu=0):
-        return self.design(times, nu) @ self.coefficients
-
-
 class Interpolator:
-    def __init__(self, method, *, period=None, origin=0.0, endpoint_derivatives=None, rational_degree=3):
+    def __init__(self, method, *, endpoint_derivatives=None, rational_degree=3):
         self.method = method
-        self.period, self.origin = period, origin
         self.endpoint_derivatives = endpoint_derivatives
         self.rational_degree = rational_degree
 
@@ -74,12 +38,6 @@ class Interpolator:
                 # User-supplied derivatives are in physical time, not normalized tau.
                 left, right = np.asarray(self.endpoint_derivatives, dtype=float) / self.scale
             self.model = CubicSpline(tau, y, bc_type=((1, left), (1, right)), extrapolate=False)
-        elif self.method == "s3_periodic":
-            if y[0] != y[-1]:
-                raise ValueError("Periodic spline requires matching endpoint values")
-            if self.period is not None and not np.isclose(t[-1] - t[0], self.period):
-                raise ValueError("Periodic spline support must span its declared period")
-            self.model = CubicSpline(tau, y, bc_type="periodic", extrapolate=False)
         elif self.method == "vandermonde":
             self.model = Polynomial(np.linalg.solve(np.vander(tau, len(t), increasing=True), y))
         elif self.method == "lagrange":
@@ -94,8 +52,6 @@ class Interpolator:
             if not np.isfinite(d) or d < 0 or int(d) != d:
                 raise ValueError("Rational degree must be a nonnegative integer")
             self.model = FloaterHormannInterpolator(tau, y, d=min(int(d), len(t) - 1))
-        elif self.method == "trigonometric":
-            self.model = TrigonometricPolynomial(t, y, self.period, self.origin)
         elif self.method == "s2":
             # Preserve the original first-piece second derivative equal to zero.
             # k=2 alone would select a different default knot/boundary policy.
@@ -111,20 +67,17 @@ class Interpolator:
         if not np.isfinite(t).all() or np.any(t < self.start) or np.any(t > self.end):
             raise ValueError("Nonfinite query or extrapolation requested")
         tau = (t - self.start) * self.scale - 1
-        if self.method == "trigonometric":
-            result = np.asarray(self.model(t, nu=int(order)))
+        if self.method == "vandermonde":
+            result = np.asarray(self.model.deriv(int(order))(tau))
+        elif self.method in ("lagrange", "newton"):
+            result = np.asarray(self.model.derivative(tau, der=int(order)) if order else self.model(tau))
+        elif self.method == "rational_fh":
+            if order:
+                raise NotImplementedError("SciPy FloaterHormannInterpolator exposes position evaluation only")
+            result = np.asarray(self.model(tau))
         else:
-            if self.method == "vandermonde":
-                result = np.asarray(self.model.deriv(int(order))(tau))
-            elif self.method in ("lagrange", "newton"):
-                result = np.asarray(self.model.derivative(tau, der=int(order)) if order else self.model(tau))
-            elif self.method == "rational_fh":
-                if order:
-                    raise NotImplementedError("SciPy FloaterHormannInterpolator exposes position evaluation only")
-                result = np.asarray(self.model(tau))
-            else:
-                result = np.asarray(self.model(tau, nu=int(order)))
-            result = result * self.scale ** order
+            result = np.asarray(self.model(tau, nu=int(order)))
+        result = result * self.scale ** order
         # Ordinary derivatives at internal knots may not exist.
         if (self.method == "s1" and order >= 1) or (self.method == "s2" and order >= 2):
             knots = np.isclose(t[..., None], self.times[1:-1], rtol=0, atol=1e-12).any(axis=-1)

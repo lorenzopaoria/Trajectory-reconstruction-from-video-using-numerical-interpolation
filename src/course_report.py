@@ -131,12 +131,9 @@ def main():
         lines.append(f"- Vandermonde / {row['other_formulation']}: {row['compared_points']} punti confrontati, "
                      f"differenza euclidea massima **{row['max_difference_px']:.3e} pixel**.")
     lines += ["", "Con gli stessi nodi i tre metodi rappresentano lo stesso polinomio. Le oscillazioni rispetto al riferimento non si risolvono semplicemente passando da una formulazione all'altra.",
-              "", "## Esperimenti dedicati", "",
-              "- **Chebyshev/Runge:** gradi 4, 8, 12, 16, 24 e 32; n+1 nodi equispaziati o radici esatte di Chebyshev. Valutazione matematica su [-1,1], comprese le piccole fasce esterne alle radici; nessun accesso ai dati video nascosti.",
-              "- **Periodicità:** traiettoria analitica chiusa con periodo noto; S3 periodica e interpolazione trigonometrica confrontate con S1 e S3 naturale. Per i campioni mancanti si risolve il sistema trigonometrico, non si applica direttamente una FFT alla griglia incompleta.",
+              "", "## Studio del numero di nodi", "",
               "- **Supporto:** 4, 6 e 8 osservazioni visibili sugli stessi punti nascosti. Per i polinomi corrispondono a gradi massimi 3, 5 e 7. Le maschere derivate mantengono l'esclusione globale dei campioni nascosti.",
-              "", "![Chebyshev](experiments/chebyshev_runge.png)", "", "![Periodicità](experiments/periodic.png)", "",
-              "La trigonometrica può riprodurre quasi esattamente il segnale sintetico perché questo appartiene alla base scelta. Ciò non dimostra superiorità sui video di traffico non periodici.",
+              "",
               "Gli errori confrontano le ricostruzioni con le traiettorie salvate di YOLO/ByteTrack prima della mascheratura."]
     (args.output / "RESULTS.md").write_text("\n".join(lines) + "\n")
     print(f"Course report: {args.output / 'RESULTS.md'}")

@@ -29,7 +29,7 @@
   "clip_encoders": [
     "libx264"
   ],
-  "declared_tests": 58,
+  "declared_tests": 54,
   "gap_sizes": [
     3,
     6,
